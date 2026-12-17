@@ -5613,6 +5613,3688 @@ body {
   input, select, textarea { font-size: 16px !important; }
 }
 </style>
+<!-- Design layer: tokens, verse card, overlays and motion. Loads last so it wins over older rules. -->
+<style id="qv-design">
+/* ═══════════════════════════════════════════════════════════════════
+   QV DESIGN LAYER · 01 · TOKENS + BASE + HEADER          (helper A)
+   Appended after all legacy CSS. Colors come only from the theme vars
+   that JS writes on :root ('gold' dark / 'light'), via --qv-* aliases.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ───────────── 1. Tokens ───────────── */
+:root {
+  /* palette aliases (theme-driven) */
+  --qv-gold: var(--secondary-gold);
+  --qv-copper: var(--accent-copper);
+  --qv-text: var(--text-light);
+  --qv-text-muted: var(--text-muted);
+  --qv-verse: var(--verse-text, var(--text-light));
+  --qv-translation: var(--translation-text, var(--text-light));
+  --qv-surface: var(--bg-glass);
+  --qv-surface-solid: var(--bg-dark);
+  --qv-tint: var(--bg-light);
+  --qv-hover: var(--button-hover);
+  --qv-line: var(--border-color);
+
+  /* type */
+  --qv-font-ui: 'Cairo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* radii + spacing */
+  --qv-r-sm: 10px;
+  --qv-r-md: 16px;
+  --qv-r-lg: 24px;
+  --qv-r-pill: 999px;
+  --qv-s-1: 4px;
+  --qv-s-2: 8px;
+  --qv-s-3: 12px;
+  --qv-s-4: 16px;
+  --qv-s-5: 24px;
+  --qv-s-6: 32px;
+
+  /* depth */
+  --qv-shadow-1: 0 1px 2px rgba(0,0,0,.18), 0 2px 8px rgba(0,0,0,.14);
+  --qv-shadow-2: 0 2px 6px rgba(0,0,0,.18), 0 12px 32px rgba(0,0,0,.28);
+  --qv-shadow-3: 0 8px 24px rgba(0,0,0,.28), 0 32px 80px rgba(0,0,0,.40);
+  --qv-highlight: inset 0 1px 0 rgba(255,255,255,.06);
+  --qv-ring: 0 0 0 3px color-mix(in srgb, var(--secondary-gold) 45%, transparent);
+
+  /* motion */
+  --qv-ease-out: cubic-bezier(.22,1,.36,1);
+  --qv-ease-inout: cubic-bezier(.65,0,.35,1);
+  --qv-ease-spring: cubic-bezier(.34,1.56,.64,1);
+  --qv-dur-1: 120ms;
+  --qv-dur-2: 200ms;
+  --qv-dur-3: 320ms;
+  --qv-dur-4: 520ms;
+  --qv-blur: 14px;
+
+  /* extras (helper A) */
+  --qv-gold-soft: color-mix(in srgb, var(--secondary-gold) 12%, transparent);
+  --qv-gold-line: color-mix(in srgb, var(--secondary-gold) 32%, transparent);
+  --qv-gold-strong: color-mix(in srgb, var(--secondary-gold) 60%, transparent);
+  --qv-field-bg: color-mix(in srgb, var(--bg-dark) 72%, transparent);
+  --qv-field-bg-hover: color-mix(in srgb, var(--bg-dark) 86%, transparent);
+  --qv-track: color-mix(in srgb, var(--text-light) 20%, transparent);
+  --qv-scrollbar: color-mix(in srgb, var(--secondary-gold) 42%, transparent);
+  --qv-scrollbar-hover: color-mix(in srgb, var(--secondary-gold) 65%, transparent);
+  --qv-selection: color-mix(in srgb, var(--secondary-gold) 34%, transparent);
+  --qv-control: 44px;          /* min touch target */
+  --qv-header-top: 20px;       /* desktop header row offset */
+  --qv-header-h: 52px;         /* desktop search bar height */
+  --qv-stat-w: 156px;          /* streak / goal chip width */
+  --qv-stat-h: 28px;           /* streak / goal chip height */
+}
+
+/* old engines without color-mix(): static gold fallbacks */
+@supports not (color: color-mix(in srgb, red 50%, transparent)) {
+  :root {
+    --qv-ring: 0 0 0 3px rgba(190,150,86,.45);
+    --qv-gold-soft: rgba(190,150,86,.12);
+    --qv-gold-line: rgba(190,150,86,.32);
+    --qv-gold-strong: rgba(190,150,86,.6);
+    --qv-field-bg: var(--bg-glass);
+    --qv-field-bg-hover: var(--bg-glass);
+    --qv-track: rgba(128,128,128,.4);
+    --qv-scrollbar: rgba(190,150,86,.42);
+    --qv-scrollbar-hover: rgba(190,150,86,.65);
+    --qv-selection: rgba(190,150,86,.34);
+  }
+}
+
+/* ───────────── 2. Base ───────────── */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scrollbar-width: thin;                               /* inherited by every scroller */
+  scrollbar-color: var(--qv-scrollbar) transparent;
+}
+
+body {
+  font-family: var(--qv-font-ui);   /* UI text; #verse keeps var(--quran-arabic-font) */
+  box-sizing: border-box;           /* header/footer padding stays inside min-height */
+  isolation: isolate;               /* own stacking context for the wallpaper scrim (§3) */
+}
+
+button, select, input, textarea, optgroup {
+  font-family: var(--qv-font-ui);
+}
+
+::selection {
+  background-color: var(--qv-selection);
+  color: inherit;
+}
+
+/* WebKit/Blink scrollbars (Chrome uses scrollbar-color above when supported) */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background-color: var(--qv-scrollbar);
+  border: 3px solid transparent;
+  border-radius: var(--qv-r-pill);
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: var(--qv-scrollbar-hover); }
+::-webkit-scrollbar-corner { background: transparent; }
+
+/* ── Focus: one ring everywhere ──
+   Legacy CSS has `*:focus { outline:none !important; box-shadow: 0 0 15px gold !important;
+   border-color: gold !important }`, which leaves a sticky glow on every clicked/tapped control.
+   Keyboard focus gets --qv-ring; pointer focus falls back to the element's resting look.
+   Other helpers: set --qv-rest-shadow / --qv-rest-border on an element to keep its normal
+   shadow/border while it is pointer-focused. */
+:focus:not(:focus-visible) {
+  outline: none !important;
+  box-shadow: var(--qv-rest-shadow, none) !important;
+  border-color: var(--qv-rest-border, var(--qv-line)) !important;
+}
+:focus-visible {
+  outline: 2px solid transparent !important;          /* still visible in forced-colors mode */
+  outline-offset: 2px;
+  box-shadow: var(--qv-ring) !important;
+}
+/* inputs that live inside a styled bar: the bar shows focus instead */
+#title-search:focus-visible,
+#srmInput:focus-visible {
+  box-shadow: none !important;
+}
+
+/* ── Native select ── */
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: var(--qv-control);
+  padding: 10px 40px 10px 14px;
+  border: 1px solid var(--qv-line);
+  border-radius: var(--qv-r-sm);
+  background-color: var(--qv-field-bg);
+  color: var(--qv-text);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  box-shadow: var(--qv-highlight);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  --qv-rest-shadow: var(--qv-highlight);
+  transition: background-color var(--qv-dur-2) var(--qv-ease-out),
+              border-color var(--qv-dur-2) var(--qv-ease-out),
+              box-shadow var(--qv-dur-2) var(--qv-ease-out);
+  /* theme-aware chevron (important: #fontSelector resets `background` inline) */
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--qv-gold) 50%),
+    linear-gradient(135deg, var(--qv-gold) 50%, transparent 50%) !important;
+  background-position:
+    calc(100% - 20px) 52%,
+    calc(100% - 15px) 52% !important;
+  background-size: 5px 5px, 5px 5px !important;
+  background-repeat: no-repeat !important;
+}
+#fontSelector { padding-right: 40px !important; }      /* inline padding hides the chevron */
+@media (hover: hover) {
+  select:hover {
+    background-color: var(--qv-field-bg-hover);
+    border-color: var(--qv-gold-line);
+    box-shadow: var(--qv-highlight), var(--qv-shadow-1);
+  }
+}
+select:disabled { opacity: .5; cursor: not-allowed; }
+select option,
+select optgroup {
+  background-color: var(--qv-surface-solid);
+  color: var(--qv-text);
+}
+
+/* ── Text inputs ── (low specificity: component rules may refine) */
+:where(input[type="text"], input[type="search"], input[type="number"], input[type="email"],
+       input[type="url"], input[type="password"], input:not([type]), textarea) {
+  box-sizing: border-box;
+  min-height: var(--qv-control);
+  padding: 10px 14px;
+  border: 1px solid var(--qv-line);
+  border-radius: var(--qv-r-sm);
+  background-color: var(--qv-field-bg);
+  color: var(--qv-text);
+  font-size: 16px;
+  line-height: 1.4;
+  caret-color: var(--qv-gold);
+  box-shadow: var(--qv-highlight);
+  transition: background-color var(--qv-dur-2) var(--qv-ease-out),
+              border-color var(--qv-dur-2) var(--qv-ease-out),
+              box-shadow var(--qv-dur-2) var(--qv-ease-out);
+}
+:where(input, textarea)::placeholder { color: var(--qv-text-muted); opacity: .8; }
+
+/* legacy id rules hard-code white-on-dark; re-skin colors only (no sizing/layout) */
+#searchInput,
+#bookmarkSearchInput,
+#bookmarkCategoryFilter,
+#newGoalInput {
+  min-height: var(--qv-control);
+  border: 1px solid var(--qv-line);
+  border-radius: var(--qv-r-sm);
+  background-color: var(--qv-field-bg);
+  color: var(--qv-text);
+  font-family: var(--qv-font-ui);
+  font-size: 16px;
+  box-shadow: var(--qv-highlight);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+#searchInput::placeholder,
+#bookmarkSearchInput::placeholder { color: var(--qv-text-muted); }
+
+/* ── Range sliders ── (#progressSlider is left to the verse-card layer: JS paints its fill inline) */
+input[type="range"] { accent-color: var(--qv-gold); }
+input[type="range"]:not(#progressSlider) {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 28px;                       /* tap area; the track is drawn 6px tall */
+  padding: 0;
+  border: 0;
+  border-radius: var(--qv-r-pill);
+  background: transparent;
+  cursor: pointer;
+  transition: none;
+}
+input[type="range"]:not(#progressSlider)::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: var(--qv-r-pill);
+  background: var(--qv-track);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.25);
+}
+input[type="range"]:not(#progressSlider)::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border: 2px solid var(--qv-surface-solid);
+  border-radius: 50%;
+  background: var(--qv-gold);
+  box-shadow: 0 1px 3px rgba(0,0,0,.35), 0 0 0 1px var(--qv-gold-line);
+  transition: box-shadow var(--qv-dur-2) var(--qv-ease-out);
+}
+input[type="range"]:not(#progressSlider)::-moz-range-track {
+  height: 6px;
+  border-radius: var(--qv-r-pill);
+  background: var(--qv-track);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.25);
+}
+input[type="range"]:not(#progressSlider)::-moz-range-progress {
+  height: 6px;
+  border-radius: var(--qv-r-pill);
+  background: var(--qv-gold);
+}
+input[type="range"]:not(#progressSlider)::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--qv-surface-solid);
+  border-radius: 50%;
+  background: var(--qv-gold);
+  box-shadow: 0 1px 3px rgba(0,0,0,.35), 0 0 0 1px var(--qv-gold-line);
+  transition: box-shadow var(--qv-dur-2) var(--qv-ease-out);
+}
+@media (hover: hover) {
+  input[type="range"]:not(#progressSlider):hover::-webkit-slider-thumb {
+    box-shadow: 0 1px 3px rgba(0,0,0,.35), 0 0 0 5px var(--qv-gold-soft);
+  }
+  input[type="range"]:not(#progressSlider):hover::-moz-range-thumb {
+    box-shadow: 0 1px 3px rgba(0,0,0,.35), 0 0 0 5px var(--qv-gold-soft);
+  }
+}
+
+/* ── Checkboxes / toggles ── */
+input[type="checkbox"],
+input[type="radio"] { accent-color: var(--qv-gold); }
+
+/* iOS-style switch used in the menu (geometry untouched: legacy math is pixel-snapped) */
+.switch .slider {
+  background-color: var(--qv-track);
+  box-shadow: inset 0 0 0 1px var(--qv-line), inset 0 1px 2px rgba(0,0,0,.2);
+  transition: background-color var(--qv-dur-2) var(--qv-ease-out),
+              box-shadow var(--qv-dur-2) var(--qv-ease-out);
+}
+.switch .slider::before {
+  background-color: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,.35);
+}
+.switch input:checked + .slider {
+  background: var(--qv-gold);
+  box-shadow: inset 0 0 0 1px var(--qv-gold-line);
+}
+.switch input:focus-visible + .slider {
+  box-shadow: inset 0 0 0 1px var(--qv-line), var(--qv-ring);
+}
+
+/* custom square checkbox (sequential playback) */
+.styled-checkbox {
+  border: 1px solid var(--qv-gold-line);
+  border-radius: 6px;
+  background: var(--qv-field-bg);
+  box-shadow: var(--qv-highlight);
+}
+.styled-checkbox::after { border-color: var(--qv-surface-solid); }
+.styled-checkbox-container input[type="checkbox"]:checked + .styled-checkbox {
+  background: var(--qv-gold);
+  border-color: var(--qv-gold);
+}
+.styled-checkbox-container input[type="checkbox"]:hover + .styled-checkbox {
+  box-shadow: var(--qv-highlight), 0 0 0 4px var(--qv-gold-soft);
+}
+
+/* ───────────── 3. Wallpaper legibility scrim ─────────────
+   JS writes body.style.backgroundImage, so the scrim is a separate fixed layer.
+   body is `isolation: isolate`, so z-index:-1 paints ABOVE body's own background
+   and BELOW every in-flow / positioned child. pointer-events:none: never takes taps.
+   Mixes with --bg-dark: darkens in 'gold', softly lightens in 'light'. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 85% at 50% 42%, transparent 50%, rgba(10,8,6,.5) 100%),
+    linear-gradient(180deg, rgba(10,8,6,.45) 0%, transparent 20%, transparent 72%, rgba(10,8,6,.5) 100%);
+  background:
+    radial-gradient(120% 85% at 50% 42%, transparent 50%, color-mix(in srgb, var(--bg-dark) 50%, transparent) 100%),
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--bg-dark) 45%, transparent) 0%,
+      transparent 20%,
+      transparent 72%,
+      color-mix(in srgb, var(--bg-dark) 52%, transparent) 100%);
+}
+
+/* ───────────── 4. Header ───────────── */
+
+/* 4a. Share Verse pill (top-left) */
+.share-button-container { top: calc(var(--qv-header-top) + 4px); left: 20px; }
+#mainShareButton {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  margin: 0;
+  padding: 0 18px 0 14px;
+  border: 1px solid var(--qv-gold-line);
+  border-radius: var(--qv-r-pill);
+  background: var(--qv-surface);
+  color: var(--qv-text) !important;     /* legacy `a, button { color: accent !important }` */
+  font-family: var(--qv-font-ui);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: .01em;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: var(--qv-shadow-1), var(--qv-highlight);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  --qv-rest-shadow: var(--qv-shadow-1), var(--qv-highlight);
+  --qv-rest-border: var(--qv-gold-line);
+  transition: background-color var(--qv-dur-2) var(--qv-ease-out),
+              border-color var(--qv-dur-2) var(--qv-ease-out),
+              box-shadow var(--qv-dur-2) var(--qv-ease-out),
+              color var(--qv-dur-2) var(--qv-ease-out);
+}
+/* the <img> points at a dead URL; replace it with a crisp CSS icon */
+#mainShareButton img { display: none; }
+#mainShareButton::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  background-color: var(--qv-gold);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='18' cy='5' r='3'/%3E%3Ccircle cx='6' cy='12' r='3'/%3E%3Ccircle cx='18' cy='19' r='3'/%3E%3Cpath d='M8.6 13.5l6.8 4M15.4 6.5l-6.8 4'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='18' cy='5' r='3'/%3E%3Ccircle cx='6' cy='12' r='3'/%3E%3Ccircle cx='18' cy='19' r='3'/%3E%3Cpath d='M8.6 13.5l6.8 4M15.4 6.5l-6.8 4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@media (hover: hover) {
+  #mainShareButton:hover {
+    background: var(--qv-surface);
+    background-image: linear-gradient(var(--qv-hover), var(--qv-hover));
+    border-color: var(--qv-gold-strong);
+    box-shadow: var(--qv-shadow-2), var(--qv-highlight);
+  }
+}
+#mainShareButton:active { box-shadow: var(--qv-highlight); }
+
+/* 4b. Settings gear (toggle only; the drawer belongs to the overlays layer) */
+#menuArrow {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--qv-gold-line);
+  border-radius: 50%;
+  background: var(--qv-surface);
+  color: var(--qv-gold);
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: var(--qv-shadow-1), var(--qv-highlight);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  --qv-rest-shadow: var(--qv-shadow-1), var(--qv-highlight);
+  --qv-rest-border: var(--qv-gold-line);
+  transition: background-color var(--qv-dur-2) var(--qv-ease-out),
+              border-color var(--qv-dur-2) var(--qv-ease-out),
+              box-shadow var(--qv-dur-2) var(--qv-ease-out),
+              color var(--qv-dur-2) var(--qv-ease-out);
+}
+@media (min-width: 601px) {
+  #menuArrow {
+    width: 48px;
+    height: 48px;
+    margin: 2px 0 0;          /* #menu is at top:20px → centres on the 52px header row */
+    padding: 0;
+    font-size: 24px;
+  }
+}
+@media (hover: hover) {
+  #menuArrow:hover {
+    background: var(--qv-surface);
+    background-image: linear-gradient(var(--qv-hover), var(--qv-hover));
+    border-color: var(--qv-gold-strong);
+    box-shadow: var(--qv-shadow-2), var(--qv-highlight);
+  }
+}
+
+/* 4c. Title search bar */
+.title-search {
+  --ts-gold: var(--qv-gold);
+  --ts-gold-2: var(--qv-copper);
+  --ts-bg: var(--qv-surface);
+  --ts-line: var(--qv-line);
+  font-family: var(--qv-font-ui);
+  top: var(--qv-header-top);
+}
+.ts-bar {
+  height: var(--qv-header-h);
+  padding: 0 12px 0 18px;
+  border: 1px solid var(--qv-gold-line);
+  border-radius: var(--qv-r-pill);
+  background: var(--qv-surface);
+  box-shadow: var(--qv-shadow-2), var(--qv-highlight);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.title-search:not(.is-focused) .ts-bar:hover {
+  border-color: var(--qv-gold-strong);
+  box-shadow: var(--qv-shadow-2), var(--qv-highlight), 0 0 0 4px var(--qv-gold-soft);
+}
+.title-search.is-focused .ts-bar {
+  border-color: var(--qv-gold-strong);
+  box-shadow: var(--qv-ring), var(--qv-shadow-2), var(--qv-highlight);
+}
+.ts-bar::after {
+  background: linear-gradient(110deg, transparent 30%, var(--qv-gold-soft) 50%, transparent 70%);
+}
+.ts-icon { stroke: var(--qv-text-muted); }
+#title-search {
+  color: var(--qv-text);
+  font-family: var(--qv-font-ui);
+  font-size: 1.05rem;
+  letter-spacing: 0;
+}
+.ts-ph-title {
+  padding-right: 24px;
+  font-size: .82rem;
+  font-weight: 700;
+  letter-spacing: .24em;
+  background-image: linear-gradient(90deg,
+    var(--qv-text) 0%, var(--qv-text) 40%, var(--qv-gold) 50%, var(--qv-text) 60%, var(--qv-text) 100%);
+}
+.ts-ph-type { color: var(--qv-text-muted); font-size: 1rem; }
+.ts-clear {
+  width: 28px;
+  height: 28px;
+  background: var(--qv-tint);
+  color: var(--qv-text) !important;
+}
+.ts-clear svg { stroke: var(--qv-text); }
+@media (hover: hover) { .ts-clear:hover { background: var(--qv-hover); } }
+.ts-kbd {
+  font-family: var(--qv-font-ui);
+  color: var(--qv-text-muted);
+  border-color: var(--qv-line);
+  background: var(--qv-tint);
+}
+.ts-spinner {
+  border-color: var(--qv-gold-soft);
+  border-top-color: var(--qv-gold);
+}
+
+/* suggestion panel */
+.ts-panel {
+  top: calc(100% + 8px);
+  padding: 6px;
+  border: 1px solid var(--qv-gold-line);
+  border-radius: var(--qv-r-md);
+  background: var(--qv-surface-solid);
+  box-shadow: var(--qv-shadow-3), var(--qv-highlight);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  scrollbar-color: var(--qv-scrollbar) transparent;
+}
+.ts-label {
+  font: 700 11px/1 var(--qv-font-ui);
+  letter-spacing: .12em;
+  color: var(--qv-gold);
+}
+.ts-item {
+  border-radius: var(--qv-r-sm);
+  color: var(--qv-text);
+  transition: background-color var(--qv-dur-1) var(--qv-ease-out);
+}
+@media (hover: hover) { .ts-item:hover { background: var(--qv-tint); } }
+.ts-item.is-active { background: var(--qv-gold-soft); }
+.ts-item::before { background: var(--qv-gold); }
+.ts-badge {
+  font: 700 11.5px/1 var(--qv-font-ui);
+  color: var(--qv-surface-solid);
+  background: linear-gradient(135deg, var(--qv-gold), var(--qv-copper));
+}
+.ts-name { font-weight: 700; }
+.ts-sub { color: var(--qv-text-muted); opacity: 1; }
+.ts-name-ar { font-family: 'Amiri', serif; color: var(--qv-gold); }
+.ts-ar { color: var(--qv-verse); }
+.ts-tr { font-family: var(--qv-font-ui); color: var(--qv-text-muted); }
+.ts-item em, .ts-tr em { color: var(--qv-gold); background: var(--qv-gold-soft); }
+.ts-all { font-family: var(--qv-font-ui); }
+.ts-all svg { stroke: var(--qv-gold); }
+.ts-all b, .ts-empty b { color: var(--qv-gold); }
+.ts-arrow { color: var(--qv-gold); }
+.ts-chips .ts-item {
+  border-color: var(--qv-gold-line);
+  font-family: var(--qv-font-ui);
+  background: var(--qv-tint);
+}
+.ts-chips .ts-item.is-active { border-color: var(--qv-gold); }
+.ts-empty { font-family: var(--qv-font-ui); color: var(--qv-text-muted); }
+.ts-skel i {
+  background-image: linear-gradient(90deg, var(--qv-tint) 0%, var(--qv-gold-soft) 50%, var(--qv-tint) 100%);
+}
+.ts-foot {
+  border-top-color: var(--qv-line);
+  font-family: var(--qv-font-ui);
+  color: var(--qv-text-muted);
+}
+.ts-foot kbd { font-family: var(--qv-font-ui); border-color: var(--qv-line); }
+
+/* 4d. Reading stats: progress pill + streak/goal chips, in flow under the search bar
+   (legacy CSS pinned .progress-container fixed at top-left, under the share button) */
+.progress-container {
+  position: relative;
+  top: auto;
+  left: auto;
+  z-index: auto;            /* was 1000: sat on top of the search suggestion panel */
+  box-sizing: border-box;
+  width: min(320px, calc(100vw - 32px));
+  height: 24px;
+  margin: 0 auto 8px;
+  padding: 3px;
+  overflow: hidden;
+  border: 1px solid var(--qv-line);
+  border-radius: var(--qv-r-pill);
+  background: var(--qv-surface);
+  box-shadow: var(--qv-shadow-1), var(--qv-highlight);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.progress-bar {
+  height: 100%;
+  min-width: 8px;           /* 0.03% still reads as a started bar */
+  border-radius: var(--qv-r-pill);
+  background: linear-gradient(90deg, var(--qv-copper), var(--qv-gold));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18);
+  transition: none;         /* legacy animated width (layout); JS sets it inline */
+}
+.progress-text {
+  inset: 0;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: none;
+  color: var(--qv-text);
+  font: 600 11.5px/1 var(--qv-font-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .01em;
+  white-space: nowrap;
+  text-shadow: none;
+  pointer-events: none;
+}
+
+.streak-container,
+.goals-container {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--qv-stat-h);
+  padding: 0 12px;
+  overflow: hidden;
+  border: 1px solid var(--qv-line);
+  border-radius: var(--qv-r-pill);
+  background: var(--qv-surface);
+  box-shadow: var(--qv-shadow-1), var(--qv-highlight);
+  color: var(--qv-text);
+  font: 600 12.5px/1 var(--qv-font-ui);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.streak-flame { font-size: 13px; line-height: 1; }
+.streak-count, .goal-text { position: relative; }
+.goal-progress-bar {             /* daily goal = thin gold underline inside the chip */
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  max-width: 100%;
+  border-radius: 0 2px 2px 0;
+  background: linear-gradient(90deg, var(--qv-copper), var(--qv-gold));
+  pointer-events: none;
+}
+
+/* streak + goal share one row under the 320px progress pill (body is a centred flex column) */
+#readingStreak {
+  width: var(--qv-stat-w);
+  margin: 0 calc(var(--qv-stat-w) + 8px) 0 0;
+}
+#readingGoals {
+  width: var(--qv-stat-w);
+  margin: calc(-1 * var(--qv-stat-h)) 0 12px calc(var(--qv-stat-w) + 8px);
+}
+#readingGoals:empty { margin-top: 0; }      /* before JS fills it: don't pull the card up */
+@media (max-width: 360px) {
+  #readingStreak,
+  #readingGoals {
+    width: min(320px, calc(100vw - 32px));
+    margin: 0 auto 6px;
+  }
+}
+
+/* ───────────── 5. Header layout per width ───────────── */
+
+/* Wide desktop: share · search · gear on one 52px row at top:20px */
+@media (min-width: 961px) {
+  body {
+    padding-top: calc(var(--qv-header-top) + var(--qv-header-h) + 14px);
+    padding-bottom: 96px;               /* room for the fixed bottom control bar */
+  }
+}
+
+/* Narrow desktop / tablet: search drops under the share + gear row */
+@media (min-width: 601px) and (max-width: 960px) {
+  .title-search { top: 80px; }
+  body {
+    padding-top: calc(80px + var(--qv-header-h) + 14px);
+    padding-bottom: 96px;
+  }
+}
+
+/* Phones: legacy block (!important) owns positions; finish the look */
+@media (max-width: 600px) {
+  /* legacy rule at ~5069 hid the search on phones, but the phone layout reserves its row */
+  .title-search { display: block; }
+  .title-search,
+  .title-search.is-focused { top: calc(var(--m-top-bar, 12px) + 56px); }   /* under the share + gear row */
+  .ts-bar { height: 48px; padding: 0 8px 0 16px; }
+  .ts-clear { width: 36px; height: 36px; }
+  .ts-ph-title { font-size: .78rem; letter-spacing: .2em; }
+  .ts-panel { max-height: min(55dvh, 460px); }
+  #mainShareButton { height: 44px; padding: 0 16px 0 12px; font-size: 15px; }
+  #menuArrow { font-size: 24px !important; }   /* legacy: 26px !important */
+}
+
+/* Touch / small screens: legacy perf block forces a hard-coded dark fill on these
+   (!important), which breaks the light theme. Same opacity, theme colours. */
+@media (hover: none), (max-width: 768px) {
+  .ts-bar,
+  #menuArrow {
+    background-color: var(--qv-surface-solid) !important;
+  }
+}
+/* 00 · lead fixes: neutralise legacy bare-button motion (transition:all + hover lift) */
+button {
+  transition-property: color, background-color, border-color, box-shadow, opacity;
+  transition-duration: var(--qv-dur-2);
+  transition-timing-function: var(--qv-ease-out);
+}
+button:hover { transform: none; }
+/* ==========================================================================
+   02 · VERSE CARD, AUDIO, TRANSLATION, DOCK, CALENDAR   (helper B)
+   Uses --qv-* tokens from 01. No @keyframes, no transform/opacity
+   transitions here (motion lives in 04).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0. Local helpers (scoped to the card, not :root)
+   -------------------------------------------------------------------------- */
+#verse-container,
+#verse-controls,
+#islamic-calendar,
+#bottom-right-buttons {
+  /* black PNG icons -> warm cream / gold on dark surfaces */
+  --qvb-icon: invert(.9) sepia(.5) brightness(.92);
+  --qvb-icon-gold: invert(.62) sepia(1) saturate(1.8) hue-rotate(-6deg);
+  --qvb-icon-on-gold: brightness(0) opacity(.82);
+  --qvb-hair: color-mix(in srgb, var(--qv-gold) 26%, transparent);
+  --qvb-hair-strong: color-mix(in srgb, var(--qv-gold) 50%, transparent);
+  --qvb-tray: color-mix(in srgb, var(--qv-text) 6%, transparent);
+}
+
+/* Light theme (JS sets --text-light:#333333): keep icons dark.
+   Style queries: Chromium/Safari 18+; elsewhere the cream icon on the light
+   card still reads. */
+@container style(--text-light: #333333) {
+  #verse-container,
+  #verse-controls,
+  #islamic-calendar,
+  #bottom-right-buttons {
+    --qvb-icon: brightness(0) opacity(.78);
+    --qvb-icon-gold: invert(.35) sepia(1) saturate(1.5) hue-rotate(-6deg);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   1. The verse card
+   -------------------------------------------------------------------------- */
+#verse-container {
+  position: relative;               /* anchors ::before/::after + share watermark */
+  box-sizing: border-box;
+  max-height: none;                 /* was 70vh + hidden: the card now grows */
+  overflow: visible;
+  padding: clamp(22px, 3.4vw, 44px) clamp(18px, 4.2vw, 52px) clamp(20px, 3vw, 36px);
+  border-radius: var(--qv-r-lg);
+  border: 1px solid var(--qvb-hair);
+  background-color: var(--qv-surface);
+  background-image:
+    radial-gradient(120% 55% at 50% 0%, color-mix(in srgb, var(--qv-gold) 11%, transparent), transparent 72%),
+    linear-gradient(180deg, color-mix(in srgb, var(--qv-text) 3%, transparent), transparent 38%);
+  box-shadow: var(--qv-highlight), var(--qv-shadow-3);
+  color: var(--qv-text);
+  /* blur is moved to ::before so fixed children (sleep-timer modal,
+     #dataLoadingOverlay) are not trapped inside the card */
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition:
+    border-color var(--qv-dur-3) var(--qv-ease-out),
+    box-shadow var(--qv-dur-3) var(--qv-ease-out),
+    background-color var(--qv-dur-3) var(--qv-ease-out);
+}
+
+/* frosted layer, painted beneath the card's own translucent fill */
+#verse-container::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* thin gold crown along the top edge */
+#verse-container::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 18%;
+  right: 18%;
+  height: 1px;
+  border-radius: var(--qv-r-pill);
+  background: linear-gradient(90deg, transparent, var(--qvb-hair-strong), transparent);
+  pointer-events: none;
+}
+
+/* desktop: real glass (only element of mine allowed to blur) */
+@media (hover: hover) and (min-width: 769px) {
+  #verse-container::before {
+    -webkit-backdrop-filter: blur(var(--qv-blur)) saturate(1.1);
+    backdrop-filter: blur(var(--qv-blur)) saturate(1.1);
+  }
+}
+
+/* tablets / desktop widths: wider, centered, clear of the floating dock */
+@media (min-width: 601px) {
+  #verse-container {
+    width: min(860px, calc(100vw - 48px));
+    max-width: none;
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: 116px;           /* room for the fixed dock when the page scrolls */
+  }
+}
+
+/* phones & touch: no blur (perf block), replace its hard-coded dark fill
+   with a theme-aware one so the light theme keeps working */
+@media (hover: none), (max-width: 768px) {
+  #verse-container {
+    background-color: var(--qv-surface) !important;
+    background-color: color-mix(in srgb, var(--qv-surface-solid) 92%, transparent) !important;
+    box-shadow: var(--qv-highlight), var(--qv-shadow-2);
+  }
+}
+@media (max-width: 600px) {
+  #verse-container { border-radius: var(--qv-r-lg); }
+}
+
+#verse-content:empty { margin: 0; }
+
+/* --------------------------------------------------------------------------
+   2. Audio controls row
+   -------------------------------------------------------------------------- */
+#audioControls {
+  flex-wrap: wrap;
+  margin: 0 auto var(--qv-s-4);
+  padding: 0;
+}
+
+/* every child is a round icon button; padding-centering works whether JS
+   leaves it as flex/inline-block or sets display:block inline */
+#audioControls > div {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  margin: 0;
+  padding: 11px;                    /* (48 - 2 border - 24 icon) / 2 */
+  border-radius: 50%;
+  border: 1px solid var(--qvb-hair);
+  background: var(--qvb-tray);
+  box-shadow: var(--qv-highlight);
+  line-height: 0;
+  text-align: center;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  transition:
+    background-color var(--qv-dur-2) var(--qv-ease-out),
+    border-color var(--qv-dur-2) var(--qv-ease-out),
+    box-shadow var(--qv-dur-2) var(--qv-ease-out);
+}
+
+#audioControls > div > img,
+#audioControls img {
+  display: block;
+  width: 24px;
+  height: 24px;
+  margin: 0 auto;
+  border: 0;
+  flex-shrink: 0;
+  filter: var(--qvb-icon);
+  pointer-events: none;
+}
+
+/* primary play / pause: a gold coin */
+#audioControls > #audioControl {
+  width: 58px;
+  height: 58px;
+  min-width: 58px;
+  min-height: 58px;
+  padding: 15px;                    /* (58 - 2 - 26) / 2 */
+  margin: 0 var(--qv-s-1);
+  border-color: var(--qv-gold);
+  background: linear-gradient(180deg,
+      color-mix(in srgb, var(--qv-gold) 82%, #fff 18%),
+      var(--qv-gold) 55%,
+      color-mix(in srgb, var(--qv-gold) 80%, #000 20%));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .28),
+    0 4px 14px color-mix(in srgb, var(--qv-gold) 32%, transparent),
+    0 1px 3px rgba(0, 0, 0, .3);
+}
+#audioControls > #audioControl > img,
+#audioControls #audioIcon {
+  width: 26px;
+  height: 26px;
+  filter: var(--qvb-icon-on-gold);
+}
+
+@media (hover: hover) {
+  #audioControls > div:hover {
+    background-color: var(--qv-hover);
+    border-color: var(--qvb-hair-strong);
+    box-shadow: var(--qv-highlight), 0 4px 14px rgba(0, 0, 0, .22);
+  }
+  #audioControls > #audioControl:hover {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .32),
+      0 6px 22px color-mix(in srgb, var(--qv-gold) 45%, transparent),
+      0 1px 3px rgba(0, 0, 0, .3);
+  }
+}
+#audioControls > div:active {
+  background-color: color-mix(in srgb, var(--qv-gold) 28%, transparent);
+  border-color: var(--qvb-hair-strong);
+}
+#audioControls > #audioControl:active {
+  background: var(--qv-gold);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, .28);
+}
+
+/* loop ON (JS only swaps the icon's alt/src; .is-active is future-proof) */
+#loopControl.is-active,
+#loopControl:has(#loopIcon[alt="Loop On"]) {
+  background-color: color-mix(in srgb, var(--qv-gold) 18%, transparent);
+  border-color: var(--qv-gold);
+  box-shadow: var(--qv-highlight), 0 0 0 3px color-mix(in srgb, var(--qv-gold) 18%, transparent);
+}
+#loopControl.is-active img,
+#loopIcon[alt="Loop On"] { filter: var(--qvb-icon-gold); }
+
+/* playing (pause icon is showing): soft halo */
+#audioControl.is-active,
+#audioControl:has(#audioIcon[src*="727240"]) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .28),
+    0 0 0 4px color-mix(in srgb, var(--qv-gold) 22%, transparent),
+    0 6px 22px color-mix(in srgb, var(--qv-gold) 40%, transparent);
+}
+
+/* sleep-timer tooltip */
+#sleepTimerBtn { position: relative; }
+#sleepTimerBtn .tooltiptext,
+#bottom-right-buttons .tooltiptext {
+  width: max-content;
+  max-width: 180px;
+  padding: 6px 10px;
+  border-radius: var(--qv-r-sm);
+  border: 1px solid var(--qvb-hair);
+  background: var(--qv-surface-solid);
+  color: var(--qv-text);
+  font: 600 12px/1.3 var(--qv-font-ui);
+  white-space: nowrap;
+  box-shadow: var(--qv-shadow-2);
+  pointer-events: none;
+  z-index: 5;
+}
+#sleepTimerBtn .tooltiptext { bottom: calc(100% + 8px); }
+@media (hover: none) {
+  #sleepTimerBtn .tooltiptext { display: none; }  /* sticks after a tap */
+}
+
+/* --------------------------------------------------------------------------
+   3. Arabic verse
+   -------------------------------------------------------------------------- */
+#verse {
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 100%;
+  margin: var(--qv-s-2) auto var(--qv-s-3);
+  padding: var(--qv-s-2) var(--qv-s-1);
+  direction: rtl;
+  text-align: center;
+  font-size: clamp(1.85rem, 1.15rem + 1.7vw, 2.65rem);
+  line-height: 2.05;
+  font-weight: 400;
+  color: var(--qv-verse);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .28), 0 0 22px rgba(0, 0, 0, .12);
+  word-spacing: .06em;
+  background: transparent;
+  text-wrap: pretty;
+}
+/* the old inner scroll (max-height:50vh + overflow-y:auto) caused the white
+   native scrollbar on desktop; .hidden-verse keeps its own !important rules */
+#verse:not(.hidden-verse) {
+  max-height: none;
+  overflow: visible;
+}
+@media (max-width: 600px) {
+  #verse {
+    font-size: clamp(1.6rem, 1.1rem + 2.6vw, 1.9rem);
+    line-height: 2.1;
+    padding: var(--qv-s-1) 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. Translation toggle + translations
+   -------------------------------------------------------------------------- */
+#toggleTranslationButton {
+  flex: 0 0 auto;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--qv-s-2);
+  width: auto;
+  min-height: 40px;
+  margin: var(--qv-s-1) auto var(--qv-s-2);
+  padding: 0 var(--qv-s-4);
+  border-radius: var(--qv-r-pill);
+  border: 1px solid var(--qvb-hair);
+  background: var(--qvb-tray);
+  box-shadow: var(--qv-highlight);
+  font: 600 13px/1 var(--qv-font-ui);
+  cursor: pointer;
+  transition:
+    background-color var(--qv-dur-2) var(--qv-ease-out),
+    border-color var(--qv-dur-2) var(--qv-ease-out);
+}
+#toggleTranslationButton::before {
+  content: "Translation";
+  color: var(--qv-text-muted);
+}
+#translationArrow {
+  display: inline-block;
+  font-size: 10px;
+  line-height: 1;
+  opacity: 1;
+  color: var(--qv-gold);
+}
+@media (hover: hover) {
+  #toggleTranslationButton:hover {
+    background-color: var(--qv-hover);
+    border-color: var(--qvb-hair-strong);
+  }
+}
+/* 601-768px used to pin it fixed to the bottom-left corner */
+@media (max-width: 768px) {
+  #toggleTranslationButton {
+    position: static !important;
+    align-self: center !important;
+    min-height: 44px;
+  }
+}
+
+#translations-container {
+  width: 100%;
+  max-height: none;                 /* was 70vh + hidden (clipped long translations) */
+  overflow: visible;
+}
+
+#translation,
+#second-translation {
+  box-sizing: border-box;
+  max-width: 64ch;
+  margin-left: auto;
+  margin-right: auto;
+  font-family: var(--qv-font-ui);
+  font-size: clamp(1rem, .94rem + .3vw, 1.14rem);
+  font-weight: 400;
+  line-height: 1.8;
+  color: var(--qv-translation);
+  text-align: center;
+  text-wrap: pretty;
+  border: 0;
+}
+/* Collapsed: zero padding/margin so nothing peeks out. The old padding
+   (15px) showed a strip of text because vx-rise forces opacity:1. */
+#translation:not(.show),
+#second-translation:not(.show) {
+  padding-top: 0;
+  padding-bottom: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+#translation.show,
+#second-translation.show {
+  max-height: none;                 /* grows with content; JS then finds no overflow */
+  padding: var(--qv-s-4) var(--qv-s-2) var(--qv-s-2);
+  margin-top: var(--qv-s-1);
+  margin-bottom: var(--qv-s-2);
+}
+#translation.show { border-top: 1px solid var(--qvb-hair); }
+#translation.show + #second-translation.show {
+  margin-top: 0;
+  padding-top: var(--qv-s-3);
+  border-top: 1px dashed var(--qvb-hair);
+  color: var(--qv-text-muted);
+}
+@media (max-width: 600px) {
+  #translation,
+  #second-translation { font-size: 1.02rem; line-height: 1.7; }
+}
+
+/* --------------------------------------------------------------------------
+   5. Surah / ayah meta line
+   -------------------------------------------------------------------------- */
+#verse-number {
+  flex: 0 0 auto;
+  position: relative;
+  margin: var(--qv-s-4) auto 0;
+  padding: var(--qv-s-4) var(--qv-s-2) 0;
+  border-top: 0;
+  font-family: var(--qv-font-ui);
+  font-size: .9rem;
+  font-weight: 600;
+  font-style: normal;
+  line-height: 1.7;
+  color: var(--qv-gold);
+  text-align: center;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+/* ornament divider: hairline with a small diamond */
+#verse-number::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(260px, 70%);
+  height: 1px;
+  margin-left: max(-130px, -35%);
+  background: linear-gradient(90deg, transparent, var(--qvb-hair-strong) 30%, var(--qvb-hair-strong) 70%, transparent);
+}
+#verse-number::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  rotate: 45deg;
+  background: var(--qv-gold);
+  box-shadow: 0 0 0 3px var(--qv-surface-solid);
+}
+#verse-number:empty::before,
+#verse-number:empty::after { display: none; }
+@media (max-width: 600px) {
+  #verse-number { font-size: .84rem; }
+}
+
+/* --------------------------------------------------------------------------
+   6. Audio scrubber
+   -------------------------------------------------------------------------- */
+#verse-buttons {
+  width: 100%;
+  margin-top: var(--qv-s-3);
+  align-items: center;
+}
+#verse-buttons:not(:has(#progressControl[style*="flex"])) { margin-top: 0; }
+
+#progressBar {                       /* legacy, never shown; keep it tidy */
+  height: 4px;
+  border: 0;
+  border-radius: var(--qv-r-pill);
+  background: var(--qvb-tray);
+  accent-color: var(--qv-gold);
+}
+
+#progressControl {
+  box-sizing: border-box;
+  width: min(100%, 540px);
+  margin: 0 auto;
+  gap: var(--qv-s-3);
+  padding: 6px var(--qv-s-4);
+  border-radius: var(--qv-r-pill);
+  border: 1px solid var(--qvb-hair);
+  background: var(--qvb-tray);
+  box-shadow: var(--qv-highlight);
+}
+#currentTime,
+#totalTime {
+  flex: 0 0 auto;
+  min-width: 2.9em;
+  margin: 0;
+  font: 600 12.5px/1 var(--qv-font-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--qv-text-muted);
+}
+#currentTime { text-align: right; }
+#totalTime { text-align: left; }
+
+#progressSlider {
+  /* JS paints an inline gradient from these two vars; scoping them here
+     turns the all-white gold-theme bar into gold-on-hairline */
+  --progress-thumb-color: var(--qv-gold);
+  --progress-track-color: color-mix(in srgb, var(--qv-text) 20%, transparent);
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  height: 28px;                     /* touch-friendly hit area ... */
+  margin: 0;
+  border-radius: var(--qv-r-pill);
+  background-color: transparent;
+  background-image: linear-gradient(var(--progress-track-color), var(--progress-track-color));
+  /* ... with a 4px visual track (beats JS inline `background` shorthand) */
+  background-size: 100% 4px !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  cursor: pointer;
+  outline: none;
+}
+#progressSlider::-webkit-slider-runnable-track {
+  height: 28px;
+  background: transparent;
+  border: 0;
+}
+#progressSlider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 7px;                  /* (28 - 14) / 2 */
+  border-radius: 50%;
+  border: 2px solid var(--qv-surface-solid);
+  background: var(--qv-gold);
+  box-shadow: 0 0 0 1px var(--qvb-hair-strong), 0 2px 6px rgba(0, 0, 0, .35);
+  opacity: 1;
+  transition: box-shadow var(--qv-dur-2) var(--qv-ease-out);
+}
+#progressSlider::-moz-range-track {
+  height: 4px;
+  background: transparent;
+  border: 0;
+}
+#progressSlider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--qv-surface-solid);
+  background: var(--qv-gold);
+  box-shadow: 0 0 0 1px var(--qvb-hair-strong), 0 2px 6px rgba(0, 0, 0, .35);
+  opacity: 1;
+  transition: box-shadow var(--qv-dur-2) var(--qv-ease-out);
+}
+@media (hover: hover) {
+  #progressSlider:hover::-webkit-slider-thumb {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--qv-gold) 25%, transparent), 0 2px 6px rgba(0, 0, 0, .35);
+  }
+  #progressSlider:hover::-moz-range-thumb {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--qv-gold) 25%, transparent), 0 2px 6px rgba(0, 0, 0, .35);
+  }
+}
+#progressSlider:focus-visible::-webkit-slider-thumb { box-shadow: var(--qv-ring); }
+#progressSlider:focus-visible::-moz-range-thumb { box-shadow: var(--qv-ring); }
+
+@media (max-width: 600px) {
+  #progressControl { padding: 4px var(--qv-s-3); gap: var(--qv-s-2); }
+}
+
+/* --------------------------------------------------------------------------
+   7. Bottom control dock  #verse-controls
+   -------------------------------------------------------------------------- */
+#verse-controls {
+  box-sizing: border-box;
+  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  gap: var(--qv-s-1);
+  padding: var(--qv-s-2);
+  border-radius: var(--qv-r-lg);
+  border: 1px solid var(--qvb-hair);
+  background: var(--qv-surface);
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--qv-text) 5%, transparent), transparent 60%);
+  box-shadow: var(--qv-highlight), var(--qv-shadow-2);
+  /* blur budget is reserved for card / menu / modals */
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  font-family: var(--qv-font-ui);
+}
+
+#verse-controls .control-item {
+  box-sizing: border-box;
+  justify-content: center;
+  gap: 4px;
+  min-width: 68px;
+  min-height: 56px;
+  padding: 7px 10px 6px;
+  border-radius: var(--qv-r-md);
+  color: var(--qv-gold);
+  background-color: transparent;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  transition:
+    background-color var(--qv-dur-2) var(--qv-ease-out),
+    color var(--qv-dur-2) var(--qv-ease-out),
+    box-shadow var(--qv-dur-2) var(--qv-ease-out);
+}
+#verse-controls .control-icon {
+  display: block;
+  font-size: 22px;
+  line-height: 1;
+  color: inherit;
+}
+#verse-controls .control-label {
+  font-family: var(--qv-font-ui);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--qv-text-muted);
+  opacity: 1;
+  white-space: nowrap;
+  transition: color var(--qv-dur-2) var(--qv-ease-out);
+}
+
+@media (hover: hover) {
+  #verse-controls .control-item:hover {
+    background-color: var(--qv-hover);
+    box-shadow: inset 0 0 0 1px var(--qvb-hair);
+  }
+  #verse-controls .control-item:hover .control-label { color: var(--qv-text); }
+}
+#verse-controls .control-item:active {
+  background-color: color-mix(in srgb, var(--qv-gold) 26%, transparent);
+}
+
+/* toggle state (recommend JS adds .is-active to the Auto Change item) */
+#verse-controls .control-item.is-active,
+#verse-controls .control-item.active {
+  background-color: color-mix(in srgb, var(--qv-gold) 16%, transparent);
+  box-shadow: inset 0 0 0 1px var(--qvb-hair-strong);
+}
+#verse-controls .control-item.is-active .control-label,
+#verse-controls .control-item.active .control-label { color: var(--qv-gold); }
+
+/* phones / touch: theme-aware fill instead of the old hard-coded dark one */
+@media (hover: none), (max-width: 768px) {
+  #verse-controls {
+    background-color: var(--qv-surface-solid) !important;
+    background-color: color-mix(in srgb, var(--qv-surface-solid) 94%, transparent) !important;
+  }
+}
+
+/* phones: the existing full-width, safe-area bottom bar, refined */
+@media (max-width: 600px) {
+  #verse-controls {
+    bottom: 0 !important;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+    border-radius: var(--qv-r-lg) var(--qv-r-lg) 0 0 !important;
+    border-width: 1px 0 0;
+    box-shadow: var(--qv-highlight), 0 -10px 30px rgba(0, 0, 0, .28);
+    scrollbar-width: none;
+  }
+  #verse-controls::-webkit-scrollbar { display: none; }
+  #verse-controls .control-item {
+    min-width: 52px;
+    min-height: 54px;
+    padding: 6px 2px 4px !important;
+    border-radius: var(--qv-r-sm);
+    gap: 3px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   8. Hijri calendar (desktop pill, bottom-left; hidden on phones by old CSS)
+   -------------------------------------------------------------------------- */
+#islamic-calendar {
+  display: grid;                    /* short + full stacked in one cell: crossfade, no jump */
+  grid-template-areas: "cal";
+  align-items: start;
+  box-sizing: border-box;
+  min-width: 168px;
+  max-width: 260px;
+  max-height: 44px;
+  padding: 0 var(--qv-s-4);
+  border-radius: 22px;
+  border: 1px solid var(--qvb-hair);
+  background-color: var(--qv-surface);
+  box-shadow: var(--qv-highlight), var(--qv-shadow-1);
+  color: var(--qv-text);
+  font-family: var(--qv-font-ui);
+  font-size: 13px;
+  line-height: 1.4;
+  overflow: hidden;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  transition:
+    box-shadow var(--qv-dur-3) var(--qv-ease-out),
+    border-color var(--qv-dur-3) var(--qv-ease-out),
+    border-radius var(--qv-dur-3) var(--qv-ease-out);
+}
+#islamic-calendar > .calendar-short,
+#islamic-calendar > .calendar-full { grid-area: cal; }
+
+#islamic-calendar .calendar-short {
+  height: 42px;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--qv-text-muted);
+}
+#islamic-calendar .calendar-short strong { color: var(--qv-gold); font-weight: 700; }
+#islamic-calendar .icon { margin: 0 4px 0 0; font-size: 15px; line-height: 1; }
+
+#islamic-calendar .calendar-full { padding: var(--qv-s-3) 0 var(--qv-s-3); }
+#islamic-calendar .section-title {
+  margin: var(--qv-s-2) 0 2px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--qv-gold);
+}
+#islamic-calendar .section-title:first-child { margin-top: 0; }
+#islamic-calendar .date-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 0;
+  color: var(--qv-text-muted);
+}
+#islamic-calendar .date-row strong { color: var(--qv-text); font-weight: 700; }
+
+/* open: tap toggles .expanded (old CSS only handled it <=600px); mouse users also get hover */
+#islamic-calendar.expanded .calendar-full { opacity: 1; transform: none; pointer-events: auto; }
+#islamic-calendar.expanded .calendar-short { opacity: 0; transform: none; }
+#islamic-calendar.expanded {
+  max-height: 240px;
+  padding: 0 var(--qv-s-4);
+  border-radius: var(--qv-r-md);
+  border-color: var(--qvb-hair-strong);
+  box-shadow: var(--qv-highlight), var(--qv-shadow-2);
+}
+@media (hover: hover) {
+  #islamic-calendar:hover {
+    max-height: 240px;
+    padding: 0 var(--qv-s-4);
+    border-radius: var(--qv-r-md);
+    border-color: var(--qvb-hair-strong);
+    box-shadow: var(--qv-highlight), var(--qv-shadow-2);
+  }
+}
+/* touch: the old :hover expansion sticks after a tap; rely on .expanded */
+@media (hover: none) {
+  #islamic-calendar:not(.expanded):hover { max-height: 44px; padding: 0 var(--qv-s-4); box-shadow: var(--qv-highlight), var(--qv-shadow-1); }
+  #islamic-calendar:not(.expanded):hover .calendar-full { opacity: 0; pointer-events: none; }
+  #islamic-calendar:not(.expanded):hover .calendar-short { opacity: 1; }
+}
+
+/* --------------------------------------------------------------------------
+   9. Bottom-right bookmarks button (desktop only; hidden <=600px by old CSS)
+   -------------------------------------------------------------------------- */
+#bottom-right-buttons .tooltip { display: block; }
+#bookmarkButtonpopup {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--qvb-hair) !important;
+  background: var(--qv-surface) !important;   /* was teal #4cafa0 !important */
+  color: var(--qv-gold) !important;
+  box-shadow: var(--qv-highlight), var(--qv-shadow-2);
+  cursor: pointer;
+  transition:
+    background-color var(--qv-dur-2) var(--qv-ease-out),
+    border-color var(--qv-dur-2) var(--qv-ease-out),
+    box-shadow var(--qv-dur-2) var(--qv-ease-out);
+}
+#bookmarkButtonpopup img {
+  display: block;
+  width: 26px;
+  height: 26px;
+  filter: var(--qvb-icon-gold);
+}
+/* old :hover/:active forced white/grey with !important */
+#bookmarkButtonpopup:hover { background: var(--qv-surface) !important; }
+@media (hover: hover) {
+  #bookmarkButtonpopup:hover {
+    background: var(--qv-surface-solid) !important;
+    background: color-mix(in srgb, var(--qv-gold) 22%, var(--qv-surface-solid)) !important;
+    border-color: var(--qvb-hair-strong) !important;
+    box-shadow: var(--qv-highlight), var(--qv-shadow-2), 0 0 0 4px color-mix(in srgb, var(--qv-gold) 14%, transparent);
+  }
+}
+#bookmarkButtonpopup:active {
+  background: color-mix(in srgb, var(--qv-gold) 26%, var(--qv-surface-solid)) !important;
+  box-shadow: var(--qv-highlight), var(--qv-shadow-1);
+}
+#bookmarkButtonpopup:focus { outline: none; }
+#bookmarkButtonpopup:focus-visible { outline: none; box-shadow: var(--qv-ring), var(--qv-shadow-2); }
+
+#bottom-right-buttons .tooltiptext {
+  left: auto;
+  right: 0;
+  bottom: calc(100% + 10px);
+  transform: none;
+}
+
+/* --------------------------------------------------------------------------
+   10. Bookmarked verses section (inline; currently always display:none)
+   -------------------------------------------------------------------------- */
+#bookmarkedVersesSection {
+  font-family: var(--qv-font-ui);
+  color: var(--qv-text);
+}
+#bookmarkedVersesSection > h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--qv-gold);
+}
+/* ==========================================================================
+   03 · OVERLAYS — settings drawer, modals, popups, search results, tafsir,
+   about, share sheet, toast, loading states.            (helper C)
+   Colours come only from --qv-* tokens / theme vars. Motion (open/close,
+   keyframes, transform/opacity transitions) is owned by 04-motion.css.
+   ========================================================================== */
+
+/* ---------- C-local tokens ---------------------------------------------- */
+:root {
+  --qvc-on-gold: var(--bg-dark, #1A1410);           /* text on gold fills   */
+  --qvc-danger: #E5837C;
+  --qvc-danger-bg: rgba(217, 83, 79, .14);
+  --qvc-danger-line: rgba(217, 83, 79, .45);
+  --qvc-success-line: rgba(76, 175, 80, .5);
+  --qvc-scrim: rgba(8, 6, 4, .62);
+  --qvc-field: var(--qv-tint);
+  --qvc-card: var(--qv-tint);
+  --qvc-card-line: var(--qv-line);
+  --qvc-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23BE9656' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  --qvc-search-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23BE9656' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.6-3.6'/%3E%3C/svg%3E");
+  --qvc-sheet-max: calc(100dvh - env(safe-area-inset-top, 0px) - 24px);
+}
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  :root {
+    --qvc-field: color-mix(in srgb, var(--qv-text) 6%, transparent);
+    --qvc-card: color-mix(in srgb, var(--qv-text) 4.5%, transparent);
+    --qvc-card-line: color-mix(in srgb, var(--qv-text) 10%, transparent);
+  }
+}
+/* light theme: JS only sets vars, so detect it by its active button */
+html:has(.theme-btn.light-theme.active) {
+  --qvc-danger: #B3352E;
+  --qvc-danger-bg: rgba(179, 53, 46, .10);
+  --qvc-danger-line: rgba(179, 53, 46, .40);
+  --qvc-scrim: rgba(20, 16, 10, .38);
+}
+
+/* ==========================================================================
+   1. SETTINGS DRAWER  (#menu > #menuItems.menu-items, toggled by .active)
+   ========================================================================== */
+
+/* Stacking: #menu is its own stacking context; lift it above the header
+   share button (9999) only while the drawer is open/closing. */
+#menu:has(> .menu-items.active),
+#menu:has(> .menu-items.closing) { z-index: 10010; }
+
+#menuOverlay {
+  background: var(--qvc-scrim);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  z-index: 10005 !important;            /* beats old .menu-overlay 2999 !important */
+}
+#menuOverlay.active { opacity: 1; pointer-events: auto; }
+
+#menu .menu-items {
+  box-sizing: border-box;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 0;
+  font-family: var(--qv-font-ui);
+  color: var(--qv-text);
+  background-color: var(--qv-surface-solid);
+  background-image: radial-gradient(120% 40% at 100% 0%, var(--qv-tint), transparent 70%);
+  border-left: 1px solid var(--qv-line);
+  box-shadow: -1px 0 0 rgba(255, 255, 255, .03), -24px 0 64px rgba(0, 0, 0, .38);
+  scrollbar-width: thin;
+  scrollbar-color: var(--qv-line) transparent;
+}
+#menu .menu-items *,
+#menu .menu-items *::before,
+#menu .menu-items *::after { box-sizing: border-box; }
+.menu-items::-webkit-scrollbar { width: 6px; }
+.menu-items::-webkit-scrollbar-thumb { background: var(--qv-line); border-radius: var(--qv-r-pill); }
+.menu-items::-webkit-scrollbar-track { background: transparent; }
+
+/* Desktop: refined glass side panel */
+@media (hover: hover) and (min-width: 769px) {
+  #menu .menu-items {
+    background-color: var(--qv-surface);
+    -webkit-backdrop-filter: blur(var(--qv-blur));
+    backdrop-filter: blur(var(--qv-blur));
+    border-radius: var(--qv-r-lg) 0 0 var(--qv-r-lg);
+  }
+}
+/* Touch / small: opaque, no blur (old rule forced rgba .9 !important) */
+@media (hover: none), (max-width: 768px) {
+  #menu .menu-items { background-color: var(--qv-surface-solid) !important; }
+}
+
+/* ---- sticky header ---- */
+#menu .menu-topbar2 {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--qv-s-3);
+  min-height: 64px;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) var(--qv-s-4) 10px var(--qv-s-5);
+  background: var(--qv-surface-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-bottom: 1px solid var(--qv-line);
+  box-shadow: 0 8px 20px -14px rgba(0, 0, 0, .55);
+}
+#menu .menu-topbar2 .menu-title {
+  font: 700 1.25rem/1.2 var(--qv-font-ui);
+  letter-spacing: .01em;
+  color: var(--qv-text);
+}
+#menu .menu-topbar2 .menu-title::before {
+  content: "";
+  display: inline-block;
+  width: 8px; height: 8px;
+  margin-right: 10px;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: var(--qv-gold);
+  box-shadow: 0 0 0 4px var(--qv-tint);
+}
+#menu .menu-topbar2 .menu-close {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 44px !important;               /* old .menu-items button {width:100%} */
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  font: 400 26px/1 var(--qv-font-ui);
+  color: var(--qv-text) !important;
+  background: var(--qvc-field);
+  border: 1px solid var(--qv-line);
+  border-radius: var(--qv-r-pill);
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color var(--qv-dur-1) var(--qv-ease-out), border-color var(--qv-dur-1) var(--qv-ease-out);
+}
+
+/* ---- section eyebrow ("Quran Settings") ---- */
+#menu .menu-items > .menu-section-header {
+  padding: var(--qv-s-5) var(--qv-s-5) var(--qv-s-3);
+  background: none;
+  border: 0;
+}
+#menu .menu-items .menu-section-header h3 {
+  margin: 0 !important;
+  padding: 0 !important;
+  font: 700 .75rem/1.2 var(--qv-font-ui);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--qv-gold);
+}
+
+/* ---- grouped cards ---- */
+#menu .menu-items > .menu-section {
+  margin: 0 var(--qv-s-4) var(--qv-s-3);
+  padding: var(--qv-s-4);
+  background: var(--qvc-card);
+  border: 1px solid var(--qvc-card-line);
+  border-radius: var(--qv-r-md);
+  box-shadow: var(--qv-highlight);
+}
+#menu .menu-items .menu-section h4 {
+  margin: 0 0 var(--qv-s-3) !important;
+  padding: 0 !important;
+  text-align: left !important;
+  font: 700 1rem/1.3 var(--qv-font-ui);
+  color: var(--qv-text);
+}
+#menu .menu-items .menu-section-content + h4 {
+  margin-top: var(--qv-s-4) !important;
+  padding-top: var(--qv-s-4) !important;
+  border-top: 1px solid var(--qvc-card-line);
+}
+#menu .menu-items .menu-section-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--qv-s-2);
+  padding: 0;
+  max-width: 100%;
+}
+#menu .menu-items #searchContainer { display: block; }
+
+/* nested "Font" pseudo-section inside Display settings: flatten it */
+#menu .menu-items .menu-section .menu-section {
+  margin: var(--qv-s-2) 0 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+#menu .menu-items .font-selector-section .menu-section-header { padding: 0; background: none; border: 0; }
+#menu .menu-items .font-selector-section .menu-section-header h3 {
+  margin: 0 !important;
+  font: 600 .8125rem/1.3 var(--qv-font-ui) !important;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--qv-text-muted);
+}
+#menu .menu-items .font-selector-section .menu-section-content { padding: var(--qv-s-2) 0 0 !important; }
+
+/* ---- labels ---- */
+#menu .menu-items label {
+  display: block;
+  margin: var(--qv-s-2) 0 0;
+  font: 600 .8125rem/1.35 var(--qv-font-ui);
+  color: var(--qv-text-muted);
+}
+#menu .menu-items .menu-section-content > label:first-child { margin-top: 0; }
+
+/* ---- unified fields ---- */
+#menu .menu-items select,
+#menu .menu-items #searchInput,
+#menu .menu-items #fontSelector,
+#bookmarkSearchInput,
+#bookmarkCategoryFilter,
+#bookmarkModal select,
+#bookmarkModal input[type="text"],
+#bookmarkModal textarea,
+#tafsirSelect,
+#newGoalInput {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-height: 46px;
+  margin: 0;
+  padding: 11px 14px;
+  font: 500 .9375rem/1.35 var(--qv-font-ui);
+  color: var(--qv-text);
+  background-color: var(--qvc-field);
+  background-image: none;
+  border: 1px solid var(--qv-line);
+  border-radius: var(--qv-r-sm);
+  box-shadow: none;
+  outline: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: border-color var(--qv-dur-1) var(--qv-ease-out), background-color var(--qv-dur-1) var(--qv-ease-out), box-shadow var(--qv-dur-2) var(--qv-ease-out);
+}
+#menu .menu-items select,
+#bookmarkCategoryFilter,
+#bookmarkModal select,
+#tafsirSelect {
+  padding-right: 40px;
+  background-image: var(--qvc-chevron);
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 18px 18px;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+/* #fontSelector carries inline padding/border/background -> needs !important */
+#menu .menu-items #fontSelector {
+  padding: 11px 40px 11px 14px !important;
+  border: 1px solid var(--qv-line) !important;
+  border-radius: var(--qv-r-sm) !important;
+  background-color: var(--qvc-field) !important;
+  background-image: var(--qvc-chevron) !important;
+  background-repeat: no-repeat !important;
+  background-position: right 12px center !important;
+  background-size: 18px 18px !important;
+}
+#menu .menu-items select option,
+#bookmarkCategoryFilter option,
+#bookmarkModal select option,
+#tafsirSelect option {
+  background: var(--qv-surface-solid);
+  color: var(--qv-text);
+}
+#menu .menu-items select:disabled { opacity: .5; cursor: not-allowed; }
+#menu .menu-items #searchInput,
+#bookmarkSearchInput {
+  padding-left: 42px;
+  background-image: var(--qvc-search-ic);
+  background-repeat: no-repeat;
+  background-position: 14px center;
+  background-size: 18px 18px;
+}
+#menu .menu-items input::placeholder,
+#bookmarkSearchInput::placeholder,
+#bookmarkModal input::placeholder,
+#bookmarkModal textarea::placeholder { color: var(--qv-text-muted); opacity: .8; }
+
+/* focus: old `*:focus` forces a 15px glow with !important */
+#menu .menu-items select:focus,
+#menu .menu-items #searchInput:focus,
+#menu .menu-items #fontSelector:focus,
+#bookmarkSearchInput:focus,
+#bookmarkCategoryFilter:focus,
+#bookmarkModal select:focus,
+#bookmarkModal input[type="text"]:focus,
+#bookmarkModal textarea:focus,
+#tafsirSelect:focus,
+#newGoalInput:focus {
+  border-color: var(--qv-gold) !important;
+  box-shadow: 0 0 0 3px rgba(190, 150, 86, .45) !important;
+  box-shadow: var(--qv-ring) !important;
+  outline: none !important;
+}
+@media (hover: hover) {
+  #menu .menu-items select:hover,
+  #bookmarkCategoryFilter:hover,
+  #bookmarkModal select:hover,
+  #tafsirSelect:hover { border-color: var(--qv-gold); box-shadow: none; }
+}
+
+/* ---- search block ---- */
+#menu .menu-items .search-input-group { display: block; margin: 0; }
+#menu .menu-items .search-hint {
+  display: block;
+  margin: var(--qv-s-2) 2px 0;
+  font: 400 .78rem/1.5 var(--qv-font-ui);
+  color: var(--qv-text-muted);
+}
+#menu .menu-items .search-button-group {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: var(--qv-s-2);
+  margin-top: var(--qv-s-3);
+}
+#menu .menu-items #voiceSearchButton img { width: 22px; height: 22px; }
+#menu .menu-items .search-history { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--qv-s-3); }
+#menu .menu-items .history-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  font: 500 .8125rem/1.2 var(--qv-font-ui);
+  color: var(--qv-text);
+  background: var(--qvc-field);
+  border: 1px solid var(--qv-line);
+  border-radius: var(--qv-r-pill);
+  cursor: pointer;
+  transition: background-color var(--qv-dur-1) var(--qv-ease-out), border-color var(--qv-dur-1) var(--qv-ease-out);
+}
+#menu .menu-items .history-icon { font-size: .8em; opacity: .7; }
+
+/* ---- range sliders ---- */
+#menu .menu-items input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+#menu .menu-items input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: var(--qv-r-pill);
+  background: var(--qv-line);
+}
+#menu .menu-items input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: var(--qv-r-pill);
+  background: var(--qv-line);
+}
+#menu .menu-items input[type="range"]::-moz-range-progress {
+  height: 6px;
+  border-radius: var(--qv-r-pill);
+  background: var(--qv-gold);
+}
+#menu .menu-items input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--qv-gold);
+  border: 3px solid var(--qv-surface-solid);
+  box-shadow: 0 0 0 1px var(--qv-gold), 0 2px 8px rgba(0, 0, 0, .35);
+}
+#menu .menu-items input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--qv-gold);
+  border: 3px solid var(--qv-surface-solid);
+  box-shadow: 0 0 0 1px var(--qv-gold), 0 2px 8px rgba(0, 0, 0, .35);
+}
+#menu .menu-items input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 1px var(--qv-gold), var(--qv-ring); }
+#menu .menu-items input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 1px var(--qv-gold), var(--qv-ring); }
+
+#menu .menu-items .playback-controls { margin-top: var(--qv-s-2); }
+#menu .menu-items .speed-control { display: flex; align-items: center; gap: var(--qv-s-3); }
+#menu .menu-items .speed-control input[type="range"] { flex: 1 1 auto; min-width: 0; }
+#menu .menu-items #speedValue {
+  flex: 0 0 auto;
+  min-width: 52px;
+  margin: 0;
+  padding: 4px 10px;
+  text-align: center;
+  font: 700 .8125rem/1.4 var(--qv-font-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--qv-gold);
+  background: var(--qv-tint);
+  border: 1px solid var(--qv-line);
+  border-radius: var(--qv-r-pill);
+}
+
+/* ---- toggle rows (inline-styled labels) ---- */
+#menu #keep-timer-pref,
+#menu #tajweed-pref {
+  min-height: 52px;
+  margin: var(--qv-s-2) 0 0 !important;
+  padding: 10px 12px 10px 14px !important;
+  background: var(--qvc-field) !important;
+  border: 1px solid var(--qvc-card-line) !important;
+  border-radius: var(--qv-r-sm) !important;
+  font: 600 .9375rem/1.35 var(--qv-font-ui);
+  color: var(--qv-text);
+  transition: border-color var(--qv-dur-1) var(--qv-ease-out);
+}
+#menu #keep-timer-pref > span,
+#menu #tajweed-pref > span { color: var(--qv-text); opacity: 1 !important; }
+#menu .menu-items .switch { width: 52px; height: 28px; flex: 0 0 auto; }
+#menu .menu-items .switch .slider {
+  background: var(--qv-line);
+  box-shadow: inset 0 0 0 1px var(--qvc-card-line);
+  border-radius: var(--qv-r-pill);
+  transition: background-color var(--qv-dur-2) var(--qv-ease-out), box-shadow var(--qv-dur-2) var(--qv-ease-out);
+}
+#menu .menu-items .switch .slider::before {
+  background: #FFF9EE;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 2px 6px rgba(0, 0, 0, .18);
+}
+#menu .menu-items .switch input:checked + .slider { background: var(--qv-gold); box-shadow: none; }
+#menu .menu-items .switch input:focus-visible + .slider { box-shadow: var(--qv-ring) !important; }
+
+/* ---- "Sequential Playback" checkbox row: whole row clickable ---- */
+#menu .menu-items .styled-checkbox-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--qv-s-3);
+  min-height: 52px;
+  margin: var(--qv-s-2) 0 0;
+  padding: 10px 14px;
+  background: var(--qvc-field);
+  border: 1px solid var(--qvc-card-line);
+  border-radius: var(--qv-r-sm);
+  font-family: var(--qv-font-ui);
+  color: var(--qv-text);
+}
+#menu .menu-items .styled-checkbox-container label {
+  order: -1;
+  flex: 1 1 auto;
+  margin: 0;
+  font: 600 .9375rem/1.35 var(--qv-font-ui);
+  color: var(--qv-text);
+  cursor: pointer;
+}
+#menu .menu-items .styled-checkbox-container label::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+#menu .menu-items .styled-checkbox {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  background: transparent;
+  border: 1.5px solid var(--qv-gold);
+  border-radius: 7px;
+  box-shadow: none;
+  transition: background-color var(--qv-dur-1) var(--qv-ease-out), border-color var(--qv-dur-1) var(--qv-ease-out);
+}
+#menu .menu-items .styled-checkbox::after { border-color: var(--qvc-on-gold); }
+#menu .menu-items .styled-checkbox-container input[type="checkbox"]:checked + .styled-checkbox {
+  background: var(--qv-gold);
+  border-color: var(--qv-gold);
+}
+
+/* ---- theme picker ---- */
+#menu .menu-items .theme-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--qv-s-2);
+  margin: var(--qv-s-3) 0 0;
+}
+#menu .menu-items .theme-selector h4 {
+  grid-column: 1 / -1;
+  margin: 0 !important;
+  font: 600 .8125rem/1.35 var(--qv-font-ui);
+  color: var(--qv-text-muted);
+}
+#menu .menu-items .theme-btn {
+  min-height: 48px;
+  margin: 0;
+  padding: 10px 14px;
+  font: 700 .9375rem/1 var(--qv-font-ui);
+  border: 1px solid var(--qv-line);
+  border-radius: var(--qv-r-sm);
+  box-shadow: var(--qv-highlight);
+  cursor: pointer;
+  transition: box-shadow var(--qv-dur-2) var(--qv-ease-out), border-color var(--qv-dur-1) var(--qv-ease-out);
+}
+#menu .menu-items .theme-btn.gold-theme {
+  color: #1A1410 !important;
+  background: linear-gradient(135deg, #D8B57A 0%, #BE9656 55%, #A9774F 100%);
+  border-color: rgba(0, 0, 0, .15);
+}
+#menu .menu-items .theme-btn.light-theme {
+  color: #2E2A24 !important;
+  background: linear-gradient(135deg, #FFFFFF 0%, #EFEBE3 100%);
+  border-color: rgba(0, 0, 0, .12);
+}
+#menu .menu-items .theme-btn.active {
+  box-shadow: 0 0 0 2px var(--qv-surface-solid), 0 0 0 4px var(--qv-gold) !important;
+}
+
+/* ---- custom wallpaper (file input) ---- */
+#menu .menu-items .custom-wallpaper { margin-top: var(--qv-s-3); }
+#menu .menu-items #fileInput {
+  display: block;
+  width: 100%;
+  margin: var(--qv-s-2) 0 0;
+  padding: 6px;
+  font: 500 .8125rem/1.3 var(--qv-font-ui);
+  color: var(--qv-text-muted);
+  background: var(--qvc-field);
+  border: 1px dashed var(--qv-line);
+  border-radius: var(--qv-r-sm);
+  cursor: pointer;
+}
+#menu .menu-items #fileInput::file-selector-button {
+  min-height: 36px;
+  margin-right: 10px;
+  padding: 6px 14px;
+  font: 700 .8125rem/1 var(--qv-font-ui);
+  color: var(--qv-text);
+  background: var(--qv-tint);
+  border: 1px solid var(--qv-line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* ---- "View Progress" row ---- */
+#menu .menu-items #viewProgressBtn {
+  display: flex;
+  align-items: center;
+  gap: var(--qv-s-3);
+  min-height: 56px;
+  margin: 0 var(--qv-s-4) var(--qv-s-3);
+  padding: 10px var(--qv-s-4);
+  text-align: left;
+  font: 700 .9375rem/1.2 var(--qv-font-ui);
+  color: var(--qv-text) !important;
+  background: var(--qvc-card);
+  border: 1px solid var(--qvc-card-line);
+  border-radius: var(--qv-r-md);
+  box-shadow: var(--qv-highlight);
+  cursor: pointer;
+  transition: background-color var(--qv-dur-1) var(--qv-ease-out), border-color var(--qv-dur-1) var(--qv-ease-out);
+}
+#menu .menu-items #viewProgressBtn img {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  padding: 6px;
+  border-radius: 10px;
+  background: #F3E9D6;
+}
+#menu .menu-items #viewProgressBtn span { flex: 1 1 auto; }
+#menu .menu-items #viewProgressBtn::after {
+  content: "\203A";
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--qv-gold);
+}
+
+/* ---- footer: About + socials ---- */
+#menu .menu-items .menu-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--qv-s-3);
+  margin-top: auto;
+  padding: var(--qv-s-4) var(--qv-s-4) calc(var(--qv-s-5) + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--qv-line);
+}
+#menu .menu-items .social-links { display: flex; justify-content: center; gap: var(--qv-s-3); margin: 0; }
+#menu .menu-items .social-link {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #F6F0E4;
+  border: 1px solid var(--qv-line);
+  box-shadow: var(--qv-shadow-1);
+}
+#menu .menu-items .social-link img { width: 22px; height: 22px; filter: none; }
+
+/* ---- phone: full-height sheet ---- */
+@media (max-width: 600px) {
+  #menu .menu-items { border-left: 0; border-radius: 0; box-shadow: none; }
+  #menu .menu-topbar2 { padding-left: var(--qv-s-4); padding-right: max(var(--qv-s-3), env(safe-area-inset-right, 0px)); }
+  #menu .menu-items > .menu-section-header { padding: var(--qv-s-4) var(--qv-s-4) var(--qv-s-2); }
+  #menu .menu-items > .menu-section,
+  #menu .menu-items #viewProgressBtn { margin-left: var(--qv-s-3); margin-right: var(--qv-s-3); }
+  #menu .menu-items select,
+  #menu .menu-items #searchInput,
+  #menu .menu-items #fontSelector { min-height: 48px; font-size: 16px; }
+}
+
+/* ==========================================================================
+   2. SHARED BUTTON SYSTEM  (secondary = ghost, primary = gold, danger)
+   `a, button { color: … !important }` exists in old CSS → colours need it.
+   ========================================================================== */
+.modal .btn,
+#bookmarkModal .btn.secondary,
+#menu .menu-items .menu-button,
+#menu .menu-items #voiceSearchButton,
+#bookmarksPopup > button:not(#clearBookmarksButton),
+#cardDesigner .bookmark-actions button.medium,
+#progressPopup #closePopupButton,
+#tafsir-panel #tafsir-content > button,
+.about-container .contact-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--qv-s-2);
+  min-height: 46px;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 18px;
+  font: 700 .9375rem/1.2 var(--qv-font-ui);
+  letter-spacing: .01em;
+  text-decoration: none;
+  color: var(--qv-text) !important;
+  background: var(--qvc-field);
+  border: 1px solid var(--qv-line);
+  border-radius: var(--qv-r-sm);
+  box-shadow: var(--qv-highlight);
+  cursor: pointer;
+  overflow: visible;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: background-color var(--qv-dur-1) var(--qv-ease-out), border-color var(--qv-dur-1) var(--qv-ease-out), box-shadow var(--qv-dur-2) var(--qv-ease-out), color var(--qv-dur-1) var(--qv-ease-out);
+}
+.modal .btn.primary,
+#bookmarkModal .btn.primary,
+#menu .menu-items #searchButton,
+#cardDesigner .bookmark-actions button:not(.medium),
+#progressPopup #updateGoalButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 20px;
+  font: 700 .9375rem/1.2 var(--qv-font-ui);
+  letter-spacing: .01em;
+  color: var(--qvc-on-gold) !important;
+  background: var(--qv-gold);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 60%);
+  border: 1px solid rgba(0, 0, 0, .12);
+  border-radius: var(--qv-r-sm);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 4px 14px -4px rgba(190, 150, 86, .55);
+  cursor: pointer;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: background-color var(--qv-dur-1) var(--qv-ease-out), box-shadow var(--qv-dur-2) var(--qv-ease-out);
+}
+#clearBookmarksButton,
+#progressPopup .reset-stats-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 18px;
+  font: 700 .9375rem/1.2 var(--qv-font-ui);
+  color: var(--qvc-danger) !important;
+  background: var(--qvc-danger-bg);
+  border: 1px solid var(--qvc-danger-line);
+  border-radius: var(--qv-r-sm);
+  box-shadow: none;
+  cursor: pointer;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: background-color var(--qv-dur-1) var(--qv-ease-out), border-color var(--qv-dur-1) var(--qv-ease-out);
+}
+
+/* per-button geometry that must follow the shared declarations */
+#menu .menu-items .search-button-group #voiceSearchButton {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0;
+}
+#menu .menu-items .search-button-group #searchButton { min-height: 48px; width: 100%; }
+#menu .menu-items .menu-footer .menu-button { width: 100%; min-height: 48px; }
+
+/* hover (pointer devices only — sticky hover looks like a glitch on touch) */
+@media (hover: hover) {
+  .modal .btn:hover,
+  #bookmarkModal .btn.secondary:hover,
+  #menu .menu-items .menu-button:hover,
+  #menu .menu-items #voiceSearchButton:hover,
+  #bookmarksPopup > button:not(#clearBookmarksButton):hover,
+  #cardDesigner .bookmark-actions button.medium:hover,
+  #progressPopup #closePopupButton:hover,
+  #tafsir-panel #tafsir-content > button:hover,
+  .about-container .contact-button:hover,
+  .about-container .contact-button.github:hover,
+  .about-container .contact-button.instagram:hover,
+  #menu .menu-topbar2 .menu-close:hover,
+  #menu .menu-items .history-item:hover,
+  #menu .menu-items #viewProgressBtn:hover {
+    color: var(--qv-text) !important;
+    background: var(--qv-hover);
+    border-color: var(--qv-gold);
+  }
+  .modal .btn.primary:hover,
+  #bookmarkModal .btn.primary:hover,
+  #menu .menu-items #searchButton:hover,
+  #cardDesigner .bookmark-actions button:not(.medium):hover,
+  #progressPopup #updateGoalButton:hover {
+    background-color: var(--qv-copper);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 8px 22px -6px rgba(190, 150, 86, .6);
+  }
+  #clearBookmarksButton:hover,
+  #progressPopup .reset-stats-button:hover {
+    background: rgba(217, 83, 79, .24);
+    border-color: var(--qvc-danger);
+    box-shadow: none;
+  }
+  #menu #keep-timer-pref:hover,
+  #menu #tajweed-pref:hover { border-color: var(--qv-line) !important; }
+}
+
+/* ==========================================================================
+   3. MODALS  (.modal: #sleepTimerModal, #bookmarkModal — JS sets display)
+   ========================================================================== */
+.modal,
+#bookmarkModal {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  height: auto;
+  padding: 0;
+  overflow: hidden;
+  background: var(--qvc-scrim);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  z-index: 10030;
+}
+/* centred without transform (frees transform for 04-motion) */
+.modal .modal-content,
+#bookmarkModal .modal-content {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: min(460px, calc(100% - 32px));
+  height: -moz-fit-content;
+  height: fit-content;
+  max-height: calc(100% - 32px);
+  margin: auto;
+  padding: var(--qv-s-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-family: var(--qv-font-ui);
+  color: var(--qv-text);
+  background-color: var(--qv-surface-solid);
+  background-image: radial-gradient(120% 60% at 50% 0%, var(--qv-tint), transparent 70%);
+  border: 1px solid var(--qv-line);
+  border-radius: var(--qv-r-lg);
+  box-shadow: var(--qv-shadow-3), var(--qv-highlight);
+}
+@media (hover: hover) and (min-width: 769px) {
+  .modal .modal-content,
+  #bookmarkModal .modal-content {
+    background-color: var(--qv-surface);
+    -webkit-backdrop-filter: blur(var(--qv-blur));
+    backdrop-filter: blur(var(--qv-blur));
+  }
+}
+.modal .modal-content *,
+.modal .modal-content *::before,
+.modal .modal-content *::after { box-sizing: border-box; }
+
+.modal .modal-header,
+#bookmarkModal .modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--qv-s-3);
+  margin: 0 0 var(--qv-s-4);
+  padding: 0 0 var(--qv-s-3);
+  border-bottom: 1px solid var(--qv-line);
+}
+.modal .modal-content h2,
+#bookmarkModal .modal-header h2 {
+  margin: 0;
+  font: 700 1.2rem/1.3 var(--qv-font-ui);
+  text-align: left;
+  color: var(--qv-text);
+}
+/* one close-button style for every overlay */
+.modal .close,
+#bookmarkModal .modal-header .close,
+.about-container .close-button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  font: 400 26px/1 var(--qv-font-ui);
+  color: var(--qv-text) !important;
+  background: var(--qvc-field);
+  border: 1px solid var(--qv-line);
+  border-radius: var(--qv-r-pill);
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color var(--qv-dur-1) var(--qv-ease-out), border-color var(--qv-dur-1) var(--qv-ease-out);
+}
+@media (hover: hover) {
+  .modal .close:hover,
+  #bookmarkModal .modal-header .close:hover,
+  .about-container .close-button:hover { background: var(--qv-hover); border-color: var(--qv-gold); }
+}
+
+/* sleep timer: 2x2 grid of choices */
+#sleepTimerModal .modal-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--qv-s-2);
+  width: min(400px, calc(100% - 32px));
+}
+#sleepTimerModal .modal-content h2 { grid-column: 1 / -1; margin: 0 0 var(--qv-s-2); padding-right: 52px; }
+#sleepTimerModal .close { position: absolute; top: 16px; right: 16px; }
+#sleepTimerModal .modal-content .btn { width: 100%; margin: 0; }
+#sleepTimerModal .modal-content .btn:last-child {
+  grid-column: 1 / -1;
+  color: var(--qv-text-muted) !important;
+  background: transparent;
+  border-style: dashed;
+}
+
+/* bookmark form */
+#bookmarkModal .form-group {
+  position: static;              /* old global .form-group is absolute */
+  width: auto;
+  max-height: none;
+  overflow: visible;
+  margin: 0 0 var(--qv-s-4);
+  background: none;
+  z-index: auto;
+}
+#bookmarkModal .category-section { margin-bottom: var(--qv-s-4); }
+#bookmarkModal label {
+  display: block;
+  margin: 0 0 6px;
+  font: 600 .8125rem/1.35 var(--qv-font-ui);
+  color: var(--qv-text-muted);
+}
+#bookmarkModal .form-row { display: flex; align-items: stretch; gap: var(--qv-s-2); }
+#bookmarkModal .form-row > select,
+#bookmarkModal .form-row > input { flex: 1 1 auto; min-width: 0; }
+#bookmarkModal .add-category-btn {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  min-height: 46px;
+  margin: 0;
+  padding: 0;
+  font: 400 1.5rem/1 var(--qv-font-ui);
+  color: var(--qvc-on-gold) !important;
+  background: var(--qv-gold);
+  border: 1px solid rgba(0, 0, 0, .12);
+  border-radius: var(--qv-r-sm);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28);
+  cursor: pointer;
+}
+#bookmarkModal .add-category-section { margin-top: var(--qv-s-2); }
+#bookmarkModal .add-category-section .btn { flex: 0 0 auto; }
+#bookmarkModal textarea { min-height: 96px; resize: vertical; line-height: 1.6; }
+#bookmarkModal .form-actions {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  gap: var(--qv-s-2);
+  margin-top: var(--qv-s-5);
+}
+#bookmarkModal .form-actions .btn { flex: 0 0 auto; }
+
+/* ==========================================================================
+   4. POPUPS  (.popup: #bookmarksPopup, #cardDesigner · .stats-popup:
+   #progressPopup · .about-container) — JS sets display inline.
+   A 100vmax spread shadow acts as the scrim (no extra element needed).
+   ========================================================================== */
+.popup,
+.stats-popup,
+.about-container {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: min(560px, calc(100vw - 32px));
+  height: -moz-fit-content;
+  height: fit-content;
+  max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 48px);
+  margin: auto;
+  padding: var(--qv-s-5);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transform: none;               /* old: translate(-50%,-50%) centring */
+  text-align: left;
+  font-family: var(--qv-font-ui);
+  color: var(--qv-text);
+  background-color: var(--qv-surface-solid);
+  background-image: radial-gradient(120% 50% at 50% 0%, var(--qv-tint), transparent 70%);
+  border: 1px solid var(--qv-line);
+  border-radius: var(--qv-r-lg);
+  box-shadow: 0 0 0 100vmax var(--qvc-scrim), var(--qv-shadow-3), var(--qv-highlight);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--qv-line) transparent;
+  z-index: 10020;
+}
+.stats-popup { width: min(440px, calc(100vw - 32px)); animation-name: none; } /* old fadeIn keyframes re-add translate(-50%) */
+#cardDesigner { width: min(720px, calc(100vw - 32px)); }
+.popup *, .stats-popup *, .about-container * { box-sizing: border-box; }
+@media (hover: hover) and (min-width: 769px) {
+  .popup, .stats-popup, .about-container {
+    background-color: var(--qv-surface);
+    -webkit-backdrop-filter: blur(var(--qv-blur));
+    backdrop-filter: blur(var(--qv-blur));
+  }
+}
+.popup > h2,
+.stats-popup > h2 {
+  margin: 0 0 var(--qv-s-4);
+  font: 700 1.25rem/1.3 var(--qv-font-ui);
+  color: var(--qv-text);
+}
+
+/* bookmarks */
+#bookmarksPopup > div:not(#bookmarkedVersesContainer) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 40%);
+  gap: var(--qv-s-2);
+}
+#bookmarkedVersesContainer {
+  max-height: 50vh;
+  max-height: 50dvh;
+  margin: var(--qv-s-4) 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  scrollbar-color: var(--qv-line) transparent;
+}
+#bookmarkedVersesContainer:hover { background: none; box-shadow: none; }
+#bookmarkedVersesContainer::-webkit-scrollbar-thumb { background: var(--qv-line); }
+#bookmarkedVersesContainer:empty::after {
+  padding: var(--qv-s-6) var(--qv-s-4);
+  font: 500 .9375rem/1.5 var(--qv-font-ui);
+  font-style: normal;
+  color: var(--qv-text-muted);
+  border: 1px dashed var(--qv-line);
+  border-radius: var(--qv-r-md);
+}
+#bookmarkedVersesContainer .bookmarkedVerse {
+  margin: 0 0 var(--qv-s-2);
+  padding: var(--qv-s-4);
+  text-align: left;
+  font: 400 .9375rem/1.6 var(--qv-font-ui);
+  color: var(--qv-translation);
+  background: var(--qvc-card);
+  border: 1px solid var(--qvc-card-line);
+  border-radius: var(--qv-r-md);
+  cursor: pointer;
+  transition: background-color var(--qv-dur-1) var(--qv-ease-out), border-color var(--qv-dur-1) var(--qv-ease-out);
+}
+#bookmarkedVersesContainer .bookmarkedVerse strong {
+  margin: 0 0 var(--qv-s-2);
+  font-family: var(--quran-arabic-font, 'Amiri'), 'Amiri', serif;
+  font-size: 1.45rem;
+  font-weight: 400;
+  line-height: 2;
+  direction: rtl;
+  text-align: right;
+  color: var(--qv-verse);
+}
+#bookmarkedVersesContainer .bookmarkedVerse p { margin: 8px 0 0; font-size: .875rem; line-height: 1.55; color: var(--qv-text); }
+#bookmarkedVersesContainer .bookmarkedVerse em,
+#bookmarkedVersesContainer .bookmarkedVerse small {
+  margin-top: 6px;
+  font-size: .78rem;
+  font-style: normal;
+  color: var(--qv-text-muted);
+}
+#bookmarkedVersesContainer .bookmarkedVerse em { color: var(--qv-gold); font-weight: 700; }
+@media (hover: hover) {
+  #bookmarkedVersesContainer .bookmarkedVerse:hover { background: var(--qv-hover); border-color: var(--qv-line); }
+}
+#bookmarksPopup > button { float: left; width: calc(50% - 5px); }
+#bookmarksPopup > #clearBookmarksButton { float: right; }
+
+/* card designer */
+#cardDesigner > p { color: var(--qv-text-muted); font-size: .875rem; opacity: 1 !important; }
+#cardDesigner .designer-controls span { font-size: .8125rem; font-weight: 600; color: var(--qv-text-muted); opacity: 1 !important; }
+#cardDesigner .theme-chip,
+.share-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 14px;
+  font: 600 .8125rem/1 var(--qv-font-ui);
+  color: var(--qv-text) !important;
+  background: var(--qvc-field);
+  border: 1px solid var(--qv-line);
+  border-radius: var(--qv-r-pill);
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color var(--qv-dur-1) var(--qv-ease-out), border-color var(--qv-dur-1) var(--qv-ease-out);
+}
+#cardDesigner .theme-chip.active,
+.share-pill.active {
+  color: var(--qvc-on-gold) !important;
+  background: var(--qv-gold);
+  border-color: var(--qv-gold);
+}
+@media (hover: hover) {
+  #cardDesigner .theme-chip:not(.active):hover,
+  .share-pill:not(.active):hover { background: var(--qv-hover); border-color: var(--qv-gold); }
+}
+#cardDesigner #cardPreviewContainer {
+  background: var(--qvc-card) !important;
+  border: 1px solid var(--qvc-card-line);
+  border-radius: var(--qv-r-md) !important;
+}
+#cardDesigner .bookmark-actions { display: flex; gap: var(--qv-s-2); margin-top: var(--qv-s-4); }
+#cardDesigner .bookmark-actions button { flex: 0 0 auto; }
+
+/* progress stats */
+#progressPopup .stats-container {
+  margin: 0 0 var(--qv-s-3);
+  padding: var(--qv-s-4);
+  color: var(--qv-text);
+  background: var(--qvc-card);
+  border: 1px solid var(--qvc-card-line);
+  border-radius: var(--qv-r-md);
+  box-shadow: var(--qv-highlight);
+}
+#progressPopup .stats-container:hover { background: var(--qvc-card); box-shadow: var(--qv-highlight); }
+#progressPopup .stats-container h3 {
+  margin: 0 0 var(--qv-s-2);
+  font: 700 .75rem/1.2 var(--qv-font-ui);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--qv-gold);
+}
+#progressPopup .stats-container p { margin: 4px 0; font-size: .9375rem; line-height: 1.5; }
+#progressPopup #newGoalInput { display: inline-block; width: calc(100% - 160px); min-width: 90px; margin: var(--qv-s-2) var(--qv-s-2) 0 0; vertical-align: middle; }
+#progressPopup #updateGoalButton { width: 140px; margin-top: var(--qv-s-2); vertical-align: middle; }
+#progressPopup .reset-stats-button,
+#progressPopup #closePopupButton { display: flex; width: 100%; margin-top: var(--qv-s-2); }
+
+/* about */
+.about-container { width: min(600px, calc(100vw - 32px)); padding: 0; }
+.about-container .about-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--qv-s-3);
+  padding: var(--qv-s-4) var(--qv-s-4) var(--qv-s-4) var(--qv-s-5);
+  background: var(--qv-surface-solid);
+  border-bottom: 1px solid var(--qv-line);
+}
+.about-container .about-header h2 { margin: 0; font: 700 1.2rem/1.3 var(--qv-font-ui); color: var(--qv-text); }
+.about-container .about-content {
+  max-height: none;
+  padding: var(--qv-s-5);
+  overflow: visible;
+  background: none;
+  color: var(--qv-text);
+  font: 400 .9375rem/1.7 var(--qv-font-ui);
+}
+.about-container .about-section { margin: 0 0 var(--qv-s-5); }
+.about-container .about-section:last-child { margin-bottom: 0; }
+.about-container .about-section h3 {
+  margin: 0 0 var(--qv-s-2);
+  font: 700 .75rem/1.2 var(--qv-font-ui);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--qv-gold);
+}
+.about-container .about-section p,
+.about-container .about-section ul li { color: var(--qv-text); }
+.about-container .about-section p { margin: 0 0 var(--qv-s-2); line-height: 1.7; }
+.about-container .about-section ul { margin: 0; padding: 0; }
+.about-container .about-section ul li { margin: 0 0 6px; padding-left: 18px; }
+.about-container .about-section ul li::before { content: ""; top: .7em; width: 6px; height: 6px; border-radius: 50%; background: var(--qv-gold); }
+.about-container .about-section a { color: var(--qv-gold) !important; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--qv-line); }
+.about-container .contact-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: var(--qv-s-2); margin-top: var(--qv-s-3); }
+.about-container .contact-button { width: 100%; text-decoration: none !important; }
+.about-container .contact-button img { width: 24px; height: 24px; padding: 3px; border-radius: 6px; background: #F6F0E4; }
+
+/* ==========================================================================
+   5. TAFSIR PANEL  (bottom sheet; open state = .active, position/transform
+   stay as in the old CSS so the existing slide still works)
+   ========================================================================== */
+#tafsir-panel {
+  box-sizing: border-box;
+  width: min(680px, 100%);
+  max-width: none;
+  font-family: var(--qv-font-ui);
+  color: var(--qv-text);
+  background-color: var(--qv-surface-solid);
+  background-image: radial-gradient(120% 40% at 50% 0%, var(--qv-tint), transparent 70%);
+  border: 1px solid var(--qv-line);
+  border-bottom: 0;
+  border-radius: var(--qv-r-lg) var(--qv-r-lg) 0 0;
+  box-shadow: 0 -12px 48px rgba(0, 0, 0, .4), var(--qv-highlight);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  z-index: 10015;
+}
+@media (hover: hover) and (min-width: 769px) {
+  #tafsir-panel {
+    background-color: var(--qv-surface);
+    -webkit-backdrop-filter: blur(var(--qv-blur));
+    backdrop-filter: blur(var(--qv-blur));
+  }
+}
+#tafsir-panel * { box-sizing: border-box; }
+#tafsir-content {
+  max-height: min(82vh, 760px);
+  max-height: min(82dvh, 760px);
+  padding: var(--qv-s-3) var(--qv-s-5) calc(var(--qv-s-5) + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--qv-line) transparent;
+}
+#tafsir-content::before {          /* grabber */
+  content: "";
+  display: block;
+  width: 40px;
+  height: 4px;
+  margin: 0 auto var(--qv-s-3);
+  border-radius: var(--qv-r-pill);
+  background: var(--qv-line);
+}
+#tafsir-title {
+  margin: 0 0 var(--qv-s-3);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.9;
+  text-align: center;
+  color: var(--qv-gold);
+}
+#tafsir-content > label[for="tafsirSelect"] {
+  display: block;
+  margin: 0 0 6px;
+  font: 600 .8125rem/1.35 var(--qv-font-ui);
+  color: var(--qv-text-muted);
+}
+#tafsir-text-arabic {           /* font-family left as-is; no letter-spacing */
+  margin: var(--qv-s-4) 0 0;
+  padding: var(--qv-s-4) var(--qv-s-4) var(--qv-s-4) var(--qv-s-4);
+  font-size: 1.3rem;
+  line-height: 2.1;
+  text-align: right;
+  color: var(--qv-verse);
+  background: var(--qvc-card);
+  border: 1px solid var(--qvc-card-line);
+  border-right: 3px solid var(--qv-gold);
+  border-radius: var(--qv-r-md);
+}
+#tafsir-text-english {
+  margin: var(--qv-s-4) 0 0;
+  font: 400 .975rem/1.75 var(--qv-font-ui);
+  text-align: left;
+  color: var(--qv-translation);
+}
+#tafsir-text-arabic:empty,
+#tafsir-text-english:empty { margin: 0; padding: 0; border: 0; background: none; }
+#tafsir-scholar {
+  margin: var(--qv-s-3) 0 0;
+  font: 500 .8125rem/1.4 var(--qv-font-ui);
+  font-style: italic;
+  text-align: center;
+  color: var(--qv-text-muted);
+}
+#tafsir-panel #tafsir-content > button { display: flex; width: 100%; margin-top: var(--qv-s-5); }
+
+/* ==========================================================================
+   6. SEARCH RESULTS MODAL (.srm) — retint to theme tokens + Cairo
+   ========================================================================== */
+.srm { --g: var(--qv-gold); --g2: var(--qv-copper); z-index: 100000; }
+.srm-backdrop { background: var(--qvc-scrim); }
+.srm.is-open .srm-backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.srm-panel {
+  font-family: var(--qv-font-ui);
+  color: var(--qv-text);
+  background-color: var(--qv-surface-solid);
+  background-image: radial-gradient(120% 40% at 50% 0%, var(--qv-tint), transparent 70%);
+  border: 1px solid var(--qv-line);
+  border-radius: var(--qv-r-lg);
+  box-shadow: var(--qv-shadow-3), var(--qv-highlight);
+}
+.srm-head { padding: var(--qv-s-4) var(--qv-s-4) var(--qv-s-3); border-bottom: 1px solid var(--qv-line); }
+.srm-search {
+  height: 52px;
+  background: var(--qvc-field);
+  border: 1px solid var(--qv-line);
+  border-radius: var(--qv-r-md);
+}
+.srm-search:focus-within { background: var(--qvc-field); border-color: var(--qv-gold); box-shadow: var(--qv-ring); }
+#srmInput { color: var(--qv-text); font: 500 1rem/1 var(--qv-font-ui); caret-color: var(--qv-gold); }
+#srmInput::placeholder { color: var(--qv-text-muted); }
+.srm-close { width: 40px; height: 40px; border-radius: var(--qv-r-pill); }
+.srm-close svg { stroke: var(--qv-text); }
+.srm-close:focus-visible { outline: 2px solid var(--qv-gold); outline-offset: 2px; }
+.srm-meta { font: 500 .8125rem/1.3 var(--qv-font-ui); color: var(--qv-text-muted); }
+.srm-keys kbd { font-family: var(--qv-font-ui); color: var(--qv-text); border-color: var(--qv-line); background: var(--qvc-field); }
+.srm-body { padding: var(--qv-s-3) var(--qv-s-4) var(--qv-s-5); scrollbar-color: var(--qv-line) transparent; }
+.srm-body::-webkit-scrollbar-thumb { background: var(--qv-line); }
+.srm-card {
+  padding: var(--qv-s-4) var(--qv-s-4) var(--qv-s-3) var(--qv-s-5);
+  margin-bottom: var(--qv-s-2);
+  background: var(--qvc-card);
+  border: 1px solid var(--qvc-card-line);
+  border-radius: var(--qv-r-md);
+}
+.srm-card:hover,
+.srm-card.is-active {
+  background: var(--qv-tint);
+  border-color: var(--qv-line);
+  box-shadow: var(--qv-shadow-1);
+}
+.srm-card.is-active { border-color: var(--qv-gold); }
+.srm-badge { font: 700 .75rem/1 var(--qv-font-ui); color: var(--qvc-on-gold); background: var(--qv-gold); box-shadow: none; }
+.srm-surah { font: 700 .9375rem/1.25 var(--qv-font-ui); color: var(--qv-text); }
+.srm-surah small { color: var(--qv-text-muted); }
+.srm-surah-ar { color: var(--qv-gold); line-height: 1.9; }
+.srm-ar { color: var(--qv-verse); line-height: 2.05; }
+.srm-tr { font: 400 .9375rem/1.7 var(--qv-font-ui); color: var(--qv-translation); opacity: .85; }
+.srm-card em {
+  color: var(--qv-gold);
+  font-weight: 700;
+  background: linear-gradient(transparent 60%, var(--qv-tint) 60%);
+}
+.srm-actions { font: 600 .8125rem/1 var(--qv-font-ui); }
+.srm-act { min-height: 32px; color: var(--qv-text-muted); border-radius: var(--qv-r-sm); }
+.srm-act:hover { background: var(--qv-tint); color: var(--qv-text); }
+.srm-open { font-weight: 700; }
+.srm-skel { background: var(--qvc-card); border-color: var(--qvc-card-line); border-radius: var(--qv-r-md); }
+.srm-skel i {
+  background-image: linear-gradient(90deg, var(--qvc-field), var(--qv-line), var(--qvc-field));
+}
+.srm-state { font: 400 .9375rem/1.6 var(--qv-font-ui); color: var(--qv-text-muted); }
+.srm-state .srm-state-icon { background: var(--qv-tint); color: var(--qv-gold); }
+.srm-state h3 { color: var(--qv-text); font: 700 1.05rem/1.3 var(--qv-font-ui); }
+.srm-chip { min-height: 36px; box-sizing: border-box; color: var(--qv-text); border-color: var(--qv-line); font-family: var(--qv-font-ui); }
+.srm-chip:hover { background: var(--qv-hover); border-color: var(--qv-gold); }
+.srm-more button { font: 700 .8125rem/1 var(--qv-font-ui); color: var(--qv-gold); border-color: var(--qv-line); min-height: 40px; box-sizing: border-box; }
+.srm-more button:hover { background: var(--qv-hover); }
+.srm-end { font-family: var(--qv-font-ui); color: var(--qv-text-muted); opacity: .6; }
+@media (max-width: 640px) {
+  .srm-panel { border-radius: 0; border: 0; }
+  .srm-head { padding-top: calc(env(safe-area-inset-top, 0px) + var(--qv-s-3)); padding-left: max(var(--qv-s-3), env(safe-area-inset-left, 0px)); padding-right: max(var(--qv-s-3), env(safe-area-inset-right, 0px)); }
+  .srm-body { padding: var(--qv-s-3) var(--qv-s-3) calc(var(--qv-s-5) + env(safe-area-inset-bottom, 0px)); }
+  #srmInput { font-size: 16px; }
+  .srm-close { width: 44px; height: 44px; }
+}
+
+/* ==========================================================================
+   7. SHARE SHEET  (#shareOptions inside the fixed header container; old
+   CSS centres it with transform !important — position left untouched)
+   ========================================================================== */
+#shareOptions.share-options {
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - 32px));
+  min-width: 0;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 48px);
+  padding: var(--qv-s-2);
+  overflow-y: auto;
+  font-family: var(--qv-font-ui);
+  background-color: var(--qv-surface-solid);
+  background-image: radial-gradient(120% 50% at 50% 0%, var(--qv-tint), transparent 70%);
+  border: 1px solid var(--qv-line);
+  border-radius: var(--qv-r-lg);
+  box-shadow: 0 0 0 100vmax var(--qvc-scrim), var(--qv-shadow-3), var(--qv-highlight);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+#shareOptions .share-option {
+  display: flex;
+  align-items: center;
+  gap: var(--qv-s-3);
+  min-height: 52px;
+  margin: 0 0 2px;
+  padding: 8px 12px;
+  color: var(--qv-text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--qv-r-md);
+  cursor: pointer;
+  transition: background-color var(--qv-dur-1) var(--qv-ease-out), border-color var(--qv-dur-1) var(--qv-ease-out);
+}
+#shareOptions .share-option:last-child { margin-bottom: 0; }
+#shareOptions .share-option img {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  padding: 7px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #F6F0E4;
+  box-shadow: var(--qv-shadow-1);
+}
+#shareOptions .share-option span { font: 600 .9375rem/1.3 var(--qv-font-ui); color: var(--qv-text); }
+@media (hover: hover) {
+  #shareOptions .share-option:hover { background: var(--qv-hover); border-color: var(--qv-line); }
+}
+.share-format-pills { display: flex; flex-wrap: wrap; gap: var(--qv-s-2); margin: var(--qv-s-2) 0 0; }
+
+/* ==========================================================================
+   8. TOAST · LOADING
+   ========================================================================== */
+#toast {
+  box-sizing: border-box;
+  left: 16px;
+  right: 16px;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  width: -moz-fit-content;
+  width: fit-content;
+  max-width: min(460px, calc(100vw - 32px));
+  margin: 0 auto;
+  padding: 12px 18px 12px 38px;
+  font: 600 .9rem/1.45 var(--qv-font-ui);
+  color: var(--qv-text);
+  border: 1px solid var(--qv-line);
+  border-radius: var(--qv-r-md);
+  box-shadow: var(--qv-shadow-2), var(--qv-highlight);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  z-index: 100001;
+}
+#toast::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--qv-gold);
+  box-shadow: 0 0 0 4px var(--qv-tint);
+}
+/* JS writes inline background-color (#333 / #ff4444 / #4CAF50): re-skin per status */
+#toast[style*="51, 51, 51"],
+#toast:not([style*="background"]) { background-color: var(--qv-surface-solid) !important; }
+#toast[style*="255, 68, 68"] {
+  background-color: #3A1A17 !important;
+  background-color: color-mix(in srgb, #D9534F 18%, var(--qv-surface-solid)) !important;
+  border-color: var(--qvc-danger-line);
+}
+#toast[style*="255, 68, 68"]::before { background: var(--qvc-danger); box-shadow: 0 0 0 4px var(--qvc-danger-bg); }
+#toast[style*="76, 175, 80"] {
+  background-color: #1C2E1C !important;
+  background-color: color-mix(in srgb, #4CAF50 16%, var(--qv-surface-solid)) !important;
+  border-color: var(--qvc-success-line);
+}
+#toast[style*="76, 175, 80"]::before { background: #5CB85F; box-shadow: 0 0 0 4px rgba(76, 175, 80, .18); }
+@media (hover: hover) and (min-width: 769px) {
+  #toast { left: auto; right: 24px; bottom: 24px; margin: 0; }
+}
+
+/* small "Loading…" pill (JS toggles display) */
+#loadingSpinner {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 16px);
+  left: 16px;
+  right: 16px;
+  box-sizing: border-box;
+  width: -moz-fit-content;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 10px 18px 10px 42px;
+  font: 600 .875rem/1.3 var(--qv-font-ui);
+  color: var(--qv-text);
+  background: var(--qv-surface-solid);
+  border: 1px solid var(--qv-line);
+  border-radius: var(--qv-r-pill);
+  box-shadow: var(--qv-shadow-2);
+  z-index: 100001;
+  pointer-events: none;
+}
+#loadingSpinner::before,
+#dataLoadingOverlay p::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 50%;
+  border: 2px solid var(--qv-line);
+  border-top-color: var(--qv-gold);
+  animation: spin .9s linear infinite;   /* existing @keyframes spin (old CSS) */
+}
+
+/* full-screen first-load overlay (inline styles → !important on paint only) */
+#dataLoadingOverlay {
+  background-color: rgba(10, 8, 6, .72) !important;
+  background-color: color-mix(in srgb, var(--qv-surface-solid) 80%, transparent) !important;
+  z-index: 100002;
+}
+#dataLoadingOverlay p {
+  position: relative;
+  margin: 0;
+  padding: 14px 22px 14px 46px;
+  font: 600 1rem/1.3 var(--qv-font-ui) !important;
+  color: var(--qv-text) !important;
+  background: var(--qv-surface-solid);
+  border: 1px solid var(--qv-line);
+  border-radius: var(--qv-r-pill);
+  box-shadow: var(--qv-shadow-3);
+}
+#dataLoadingOverlay p::before { left: 18px; }
+
+/* image-generation overlay (created by JS) */
+.loading-overlay { background: var(--qvc-scrim); z-index: 100002; }
+.loading-spinner {
+  width: 44px;
+  height: 44px;
+  border: 3px solid var(--qv-line);
+  border-top-color: var(--qv-gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #loadingSpinner::before,
+  #dataLoadingOverlay p::before { animation: none; border-color: var(--qv-gold); }
+}
+
+/* ==========================================================================
+   9. PHONE (<=600px): sheets fit the screen, bottom-anchored, safe areas,
+   16px fields, 44px+ targets. Old block forces max-width/max-height
+   !important on these, so the sheet geometry repeats !important.
+   ========================================================================== */
+@media (max-width: 600px) {
+  .modal .modal-content,
+  #bookmarkModal .modal-content,
+  .popup,
+  .stats-popup,
+  .about-container {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: var(--qvc-sheet-max) !important;
+    margin: 0;
+    padding-left: max(var(--qv-s-4), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--qv-s-4), env(safe-area-inset-right, 0px));
+    padding-bottom: calc(var(--qv-s-5) + env(safe-area-inset-bottom, 0px));
+    border-bottom: 0;
+    border-radius: var(--qv-r-lg) var(--qv-r-lg) 0 0;
+  }
+  .about-container { padding-left: 0; padding-right: 0; padding-bottom: 0; }
+  .about-container .about-content { padding: var(--qv-s-4) var(--qv-s-4) calc(var(--qv-s-5) + env(safe-area-inset-bottom, 0px)); }
+  .about-container .contact-buttons { grid-template-columns: 1fr; }
+  #bookmarksPopup > div:not(#bookmarkedVersesContainer) { grid-template-columns: 1fr; }
+  #bookmarkedVersesContainer { max-height: 46dvh; }
+  #tafsir-panel { width: 100%; border-left: 0; border-right: 0; }
+  #tafsir-content { padding-left: max(var(--qv-s-4), env(safe-area-inset-left, 0px)); padding-right: max(var(--qv-s-4), env(safe-area-inset-right, 0px)); }
+  #bookmarkModal .form-actions .btn,
+  #cardDesigner .bookmark-actions button { flex: 1 1 0; }
+  .modal .btn, .modal .btn.primary,
+  #bookmarksPopup > button,
+  #cardDesigner .bookmark-actions button,
+  #progressPopup button,
+  #tafsir-panel #tafsir-content > button,
+  .about-container .contact-button { min-height: 48px; }
+  #cardDesigner .theme-chip { min-height: 44px; }
+  #bookmarkSearchInput,
+  #bookmarkCategoryFilter,
+  #bookmarkModal select,
+  #bookmarkModal input[type="text"],
+  #bookmarkModal textarea,
+  #tafsirSelect,
+  #newGoalInput { min-height: 48px; font-size: 16px; }
+  #toast { bottom: calc(var(--m-bottom-bar, 76px) + 12px) !important; }
+}
+/* ═══════════════════════════════════════════════════════════════════
+   04 · MOTION  (helper D)
+   One calm motion system. Appended last, so it owns every animation
+   and transform/opacity transition in the app.
+   Rules kept: only transform / opacity (plus individual translate /
+   scale / rotate, which compose with any positioning transform other
+   layers use) are animated; small controls may also ease colour and
+   shadow on hover/press. No filter animation, no layout animation,
+   nothing infinite except real loading indicators.
+   All new keyframes are prefixed qv-.
+   ═══════════════════════════════════════════════════════════════════ */
+
+
+/* ───────────── 1. Keyframes ───────────── */
+
+@keyframes qv-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* verse text arrives: fade + small rise */
+@keyframes qv-verse-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+/* desktop word-by-word reveal (replaces the old blur) */
+@keyframes qv-word-in {
+  from { opacity: 0; transform: translateY(.3em); }
+  to   { opacity: 1; transform: none; }
+}
+/* translation / meta / list items: uses transform */
+@keyframes qv-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+/* same, on the individual translate property, so the element's own
+   transform stays free for hover/press states */
+@keyframes qv-rise-t {
+  from { opacity: 0; translate: 0 8px; }
+  to   { opacity: 1; translate: none; }
+}
+/* one-shot ring of light around the verse card (opacity of a pseudo) */
+@keyframes qv-card-glow {
+  0%   { opacity: 0; }
+  30%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+/* panels centred with transform: translate(-50%,-50%) -> translate only */
+@keyframes qv-pop-in {
+  from { opacity: 0; translate: 0 10px; }
+  to   { opacity: 1; translate: none; }
+}
+/* in-flow dialog panels (.modal-content): rise + slight scale */
+@keyframes qv-modal-in {
+  from { opacity: 0; translate: 0 14px; scale: .97; }
+  to   { opacity: 1; translate: none; scale: none; }
+}
+/* dropdowns that open downward */
+@keyframes qv-drop-in {
+  from { opacity: 0; translate: 0 -6px; }
+  to   { opacity: 1; translate: none; }
+}
+@keyframes qv-toast-in {
+  from { opacity: 0; translate: 0 12px; scale: .98; }
+  to   { opacity: 1; translate: none; scale: none; }
+}
+/* translation arrow: the glyph flips ▼/▲ in JS; rotating from -180deg
+   makes the swap read as one smooth turn. Two names so that switching
+   between them restarts the animation on every toggle. */
+@keyframes qv-arrow-a { from { transform: rotate(-180deg); } to { transform: none; } }
+@keyframes qv-arrow-b { from { transform: rotate(-180deg); } to { transform: none; } }
+/* play/pause and loop icon swap (two names for the same reason) */
+@keyframes qv-swap-a { from { opacity: .35; transform: scale(.82); } to { opacity: 1; transform: none; } }
+@keyframes qv-swap-b { from { opacity: .35; transform: scale(.82); } to { opacity: 1; transform: none; } }
+/* loading only */
+@keyframes qv-spin { to { transform: rotate(360deg); } }
+@keyframes qv-sweep {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(100%); }
+}
+@keyframes qv-indeterminate {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(250%); }
+}
+/* reduced-motion stand-in for spinners */
+@keyframes qv-pulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+
+
+/* ───────────── 2. Verse change ───────────── */
+
+/* Old desktop glow animated box-shadow on the whole card. The card holds
+   fixed-position children (#sleepTimerModal, #dataLoadingOverlay), so it
+   never gets a transform/opacity animation itself, and its own ::before
+   (glass) and ::after (gold crown) belong to helper B. The glow ring is
+   drawn by the empty first child #verse-content, absolutely positioned
+   against the card (B makes it position:relative). */
+#verse-container.vx-glow { animation: none; }
+
+#verse-container.vx-glow > #verse-content::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: var(--qv-r-lg);
+  pointer-events: none;
+  box-shadow:
+    0 0 0 1px rgba(217, 178, 111, .40),
+    0 10px 40px -6px rgba(217, 178, 111, .30);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--secondary-gold) 45%, transparent),
+    0 10px 40px -6px color-mix(in srgb, var(--secondary-gold) 32%, transparent);
+  opacity: 0;
+  animation: qv-card-glow calc(var(--qv-dur-4) + var(--qv-dur-3)) var(--qv-ease-out) both;
+}
+
+/* whole verse (phones, and any quick follow-up such as tajweed HTML) */
+#verse.vx-fade {
+  animation: qv-verse-in var(--qv-dur-4) var(--qv-ease-out) backwards;
+}
+
+/* desktop: word-by-word, opacity + translate only (no blur) */
+#verse .vx-w {
+  filter: none;
+  opacity: 0;
+  transform: translateY(.3em);
+  animation-name: qv-word-in;
+  animation-duration: 480ms;               /* JS unwraps after delay + 700ms */
+  animation-timing-function: var(--qv-ease-out);
+  animation-fill-mode: both;
+  animation-delay: var(--vx-d, 0ms);
+}
+
+/* translation and verse number follow the verse.
+   Fill is "backwards" only: once done, opacity falls back to the
+   .show state, so the translation toggle keeps working. */
+#translation.vx-rise,
+#verse-number.vx-rise {
+  animation: qv-rise var(--qv-dur-4) var(--qv-ease-out) backwards;
+  animation-delay: var(--vx-d, 0ms);
+}
+
+/* translation open/close: no more max-height animation; the block
+   snaps open and its text fades + settles in */
+#translation,
+#second-translation {
+  transition:
+    opacity var(--qv-dur-3) var(--qv-ease-out),
+    transform var(--qv-dur-3) var(--qv-ease-out);
+}
+#translation:not(.show),
+#second-translation:not(.show) { transform: translateY(-4px); }
+
+/* arrow turns when the translation opens/closes */
+#translationArrow { display: inline-block; }
+#verse-container:has(#translation.show) #translationArrow {
+  animation: qv-arrow-a var(--qv-dur-3) var(--qv-ease-out);
+}
+#verse-container:not(:has(#translation.show)) #translationArrow {
+  animation: qv-arrow-b var(--qv-dur-3) var(--qv-ease-out);
+}
+
+/* old helper class on #verse-content used a fadeIn whose last definition
+   shifts by -50%; give it a clean one */
+.fade-in { animation: qv-fade-in var(--qv-dur-3) var(--qv-ease-out); }
+
+
+/* ───────────── 3. Overlays ───────────── */
+
+/* Settings drawer. Old CSS forces the open transform with !important,
+   which also blocked the slide-out (it waited 300ms then slid). */
+#menu .menu-items {
+  transition:
+    transform var(--qv-dur-3) var(--qv-ease-out),
+    opacity var(--qv-dur-2) linear;
+}
+#menu .menu-items.active,
+#menu .menu-items.closing { animation: none; }
+#menu .menu-items.active.closing {
+  transform: translateX(100%) !important;     /* beats old #menu .menu-items.active !important */
+  transition-duration: 260ms, var(--qv-dur-2);  /* must finish inside JS's 300ms */
+  transition-timing-function: cubic-bezier(.4, 0, 1, 1), linear;
+}
+/* drawer content settles in, lightly staggered */
+#menu .menu-items.active > * {
+  animation: qv-rise var(--qv-dur-3) var(--qv-ease-out) backwards;
+}
+#menu .menu-items.active > :nth-child(1)  { animation-delay: 40ms; }
+#menu .menu-items.active > :nth-child(2)  { animation-delay: 70ms; }
+#menu .menu-items.active > :nth-child(3)  { animation-delay: 100ms; }
+#menu .menu-items.active > :nth-child(4)  { animation-delay: 130ms; }
+#menu .menu-items.active > :nth-child(5)  { animation-delay: 160ms; }
+#menu .menu-items.active > :nth-child(6)  { animation-delay: 190ms; }
+#menu .menu-items.active > :nth-child(7)  { animation-delay: 220ms; }
+#menu .menu-items.active > :nth-child(n+8) { animation-delay: 250ms; }
+
+/* backdrop behind the drawer (old CSS never showed it) */
+.menu-overlay { transition: opacity var(--qv-dur-3) var(--qv-ease-out); }
+.menu-overlay.active { opacity: 1; pointer-events: auto; }
+#menu:has(.menu-items.closing) ~ .menu-overlay.active {
+  opacity: 0;
+  transition-duration: 260ms;
+}
+
+/* Search results modal (.srm): calmer, no overshoot on a large panel */
+.srm-backdrop { transition: opacity var(--qv-dur-3) var(--qv-ease-out); }
+.srm-panel {
+  transition:
+    opacity var(--qv-dur-2) var(--qv-ease-out),
+    transform var(--qv-dur-3) var(--qv-ease-out);
+}
+.srm.is-closing .srm-panel {
+  transition:
+    opacity var(--qv-dur-2) cubic-bezier(.4, 0, 1, 1),
+    transform var(--qv-dur-2) cubic-bezier(.4, 0, 1, 1);
+}
+.srm-card,
+.srm-skel {
+  animation-name: qv-rise-t;
+  animation-duration: var(--qv-dur-3);
+  animation-timing-function: var(--qv-ease-out);
+  animation-fill-mode: both;
+  animation-delay: var(--d, 0ms);
+}
+.srm-card {
+  transition:
+    transform var(--qv-dur-2) var(--qv-ease-out),
+    scale var(--qv-dur-2) var(--qv-ease-out),
+    background-color var(--qv-dur-2) ease,
+    border-color var(--qv-dur-2) ease,
+    box-shadow var(--qv-dur-2) ease;
+}
+.srm-card:active { transform: none; scale: .99; transition-duration: var(--qv-dur-1); }
+.srm-card::before { transition: transform var(--qv-dur-2) var(--qv-ease-out); }
+.srm-open { transition: opacity var(--qv-dur-2) ease, transform var(--qv-dur-2) var(--qv-ease-out); }
+
+/* Tafsir bottom sheet */
+#tafsir-panel {
+  transition:
+    transform var(--qv-dur-3) var(--qv-ease-out),
+    opacity var(--qv-dur-2) var(--qv-ease-out);
+}
+
+/* Modals shown with inline display: animation runs each time display flips */
+.modal { animation: qv-fade-in var(--qv-dur-2) var(--qv-ease-out); }
+.modal-content {
+  transform-origin: 50% 40%;
+  animation: qv-modal-in var(--qv-dur-3) var(--qv-ease-out) both;
+}
+
+/* Centred popups (#bookmarksPopup, #cardDesigner, #progressPopup, About) */
+.popup,
+.popup.open-animation,
+.stats-popup,
+.about-container {
+  animation: qv-pop-in var(--qv-dur-3) var(--qv-ease-out) both;
+}
+
+/* Share dropdown */
+#shareOptions.share-options {
+  transform-origin: top center;
+  animation: qv-drop-in var(--qv-dur-2) var(--qv-ease-out) both;
+}
+
+/* Toast (inline display toggle) */
+#toast {
+  animation: qv-toast-in var(--qv-dur-3) var(--qv-ease-out) both;
+  transition:
+    transform var(--qv-dur-2) var(--qv-ease-out),
+    opacity var(--qv-dur-2) var(--qv-ease-out);
+}
+
+/* First-load overlay fades in instead of flashing */
+#dataLoadingOverlay { animation: qv-fade-in var(--qv-dur-2) ease-out; }
+
+/* Hijri calendar: size snaps (no max-height/padding animation),
+   the content cross-fades */
+#islamic-calendar.calendar-container {
+  transition:
+    box-shadow var(--qv-dur-3) var(--qv-ease-out),
+    background-color var(--qv-dur-2) ease,
+    border-color var(--qv-dur-3) var(--qv-ease-out),
+    border-radius var(--qv-dur-3) var(--qv-ease-out);
+}
+#islamic-calendar .calendar-full {
+  transition:
+    opacity var(--qv-dur-3) var(--qv-ease-out),
+    transform var(--qv-dur-3) var(--qv-ease-out);
+}
+#islamic-calendar .calendar-short {
+  transition:
+    opacity var(--qv-dur-2) var(--qv-ease-out),
+    transform var(--qv-dur-2) var(--qv-ease-out);
+}
+#islamic-calendar .section-title { animation: none; }
+
+/* Title search: no width/top animation (layout); suggestions keep their
+   opacity/transform panel transition */
+#titleSearchWrap.title-search { transition: none; }
+.ts-bar {
+  transition:
+    border-color var(--qv-dur-2) ease,
+    box-shadow var(--qv-dur-3) var(--qv-ease-out),
+    background-color var(--qv-dur-2) ease,
+    translate var(--qv-dur-2) var(--qv-ease-out);
+}
+.title-search:not(.is-focused) .ts-bar:hover { transform: none; }
+.title-search:not(.is-focused) .ts-bar:hover::after { animation: none; }
+.ts-item {
+  animation-name: qv-rise-t;
+  animation-duration: var(--qv-dur-3);
+  animation-timing-function: var(--qv-ease-out);
+  animation-fill-mode: both;
+}
+.ts-item { transition: background-color var(--qv-dur-1) ease; }
+.ts-item::before { transition: transform var(--qv-dur-2) var(--qv-ease-out); }
+.ts-empty { animation: qv-fade-in var(--qv-dur-2) var(--qv-ease-out); }
+.ts-arrow {
+  transition:
+    opacity var(--qv-dur-2) var(--qv-ease-out),
+    transform var(--qv-dur-2) var(--qv-ease-out);
+}
+.ts-clear {
+  transition:
+    opacity var(--qv-dur-2) var(--qv-ease-out),
+    transform var(--qv-dur-2) var(--qv-ease-out),
+    scale var(--qv-dur-3) var(--qv-ease-spring),
+    background-color var(--qv-dur-2) ease;
+}
+.title-search.has-value .ts-clear:active { scale: .88; transition-duration: var(--qv-dur-1); }
+
+
+/* ───────────── 4. Micro-interactions ─────────────
+   Press = individual `scale` (composes with any positioning transform).
+   Hover lift = individual `translate`, fine pointers only.
+   Old hover/press `transform` rules are neutralised first, because on
+   touch screens :hover sticks after a tap and looked like a glitch. */
+
+/* 4a. neutralise old hover/press transforms */
+#verse-controls .control-item:hover,
+#verse-controls .control-item:active,
+#audioControls > div:hover,
+#audioControls > div:active { transform: none !important; }   /* old rules are !important */
+
+#audioControls img:hover,
+#verse-controls .control-item:hover img,
+#verse-controls .control-item:hover .control-icon,
+#mainShareButton:hover img,
+.share-option:hover img,
+.menu-item:hover img,
+.social-link:hover img,
+#bookmarkButtonpopup:hover img { transform: none; }
+
+#menuArrow:hover,
+#mainShareButton:hover,
+#toggleTranslationButton:hover,
+#searchButton:hover,
+#voiceSearchButton:hover,
+#bookmarkButtonpopup:hover,
+#clearBookmarksButton:hover,
+#updateGoalButton:hover,
+#closePopupButton:hover,
+.menu-close:hover,
+.menu-button:hover,
+.btn:hover,
+.theme-chip:hover,
+.theme-btn:hover,
+.popup button:hover,
+.contact-button:hover,
+.reset-stats-button:hover,
+.add-category-btn:hover,
+.share-option:hover,
+.menu-item:hover,
+.stats-container:hover,
+.srm-close:hover,
+.srm-chip:hover,
+.srm-more button:hover,
+.srm-card:hover,
+.srm-card.is-active { transform: none; }
+
+/* 4b. shared transition lists (replace the old `transition: all`) */
+#verse-controls .control-item {
+  transition-property: translate, scale, transform, opacity, color, background-color, border-color, box-shadow !important;
+  transition-duration: var(--qv-dur-2), var(--qv-dur-3), var(--qv-dur-2), var(--qv-dur-2), var(--qv-dur-2), var(--qv-dur-2), var(--qv-dur-2), var(--qv-dur-2) !important;
+  transition-timing-function: var(--qv-ease-out), var(--qv-ease-spring), var(--qv-ease-out), ease, ease, ease, ease, ease !important;
+  transition-delay: 0s !important;
+}
+#verse-controls .control-item img,
+#verse-controls .control-item .control-icon {
+  transition: transform var(--qv-dur-2) var(--qv-ease-out);
+}
+
+/* small buttons and icon buttons: spring on release */
+#audioControls > div,
+#menuArrow,
+#mainShareButton,
+#toggleTranslationButton,
+#bookmarkButtonpopup,
+#searchButton,
+#voiceSearchButton,
+#clearBookmarksButton,
+#updateGoalButton,
+#closePopupButton,
+.menu-close,
+.menu-button,
+.btn,
+.theme-chip,
+.theme-btn,
+.popup button,
+.contact-button,
+.reset-stats-button,
+.add-category-btn,
+.social-link,
+.close,
+.close-button,
+.srm-close,
+.srm-act,
+.srm-chip,
+.srm-more button {
+  transition-property: translate, scale, rotate, transform, opacity, color, background-color, border-color, box-shadow;
+  transition-duration: var(--qv-dur-2), var(--qv-dur-3), var(--qv-dur-4), var(--qv-dur-2), var(--qv-dur-2), var(--qv-dur-2), var(--qv-dur-2), var(--qv-dur-2), var(--qv-dur-2);
+  transition-timing-function: var(--qv-ease-out), var(--qv-ease-spring), var(--qv-ease-out), var(--qv-ease-out), ease, ease, ease, ease, ease;
+}
+
+/* rows (bigger surfaces): no spring */
+.share-option,
+.menu-item,
+.stats-container {
+  transition-property: translate, scale, transform, opacity, color, background-color, border-color, box-shadow;
+  transition-duration: var(--qv-dur-2);
+  transition-timing-function: var(--qv-ease-out);
+}
+
+/* other old `transition: all` rules on things this layer touches */
+.stats-toggle-btn,
+.close-results {
+  transition-property: transform, opacity, color, background-color, border-color, box-shadow;
+  transition-duration: var(--qv-dur-2);
+  transition-timing-function: var(--qv-ease-out);
+}
+
+/* 4c. press */
+#verse-controls .control-item:active {
+  scale: .96;
+  transition-duration: var(--qv-dur-1) !important;
+  transition-timing-function: var(--qv-ease-out) !important;
+}
+#mainShareButton:active,
+#toggleTranslationButton:active,
+#searchButton:active,
+#voiceSearchButton:active,
+#clearBookmarksButton:active,
+#updateGoalButton:active,
+#closePopupButton:active,
+.menu-button:active,
+.btn:active,
+.theme-chip:active,
+.theme-btn:active,
+.popup button:active,
+.contact-button:active,
+.reset-stats-button:active,
+.add-category-btn:active,
+.srm-act:active,
+.srm-chip:active,
+.srm-more button:active {
+  scale: .96;
+  transition-duration: var(--qv-dur-1);
+  transition-timing-function: var(--qv-ease-out);
+}
+/* icon-only buttons press a little deeper */
+#audioControls > div:active,
+#menuArrow:active,
+#bookmarkButtonpopup:active,
+.menu-close:active,
+.social-link:active,
+.close:active,
+.close-button:active,
+.srm-close:active {
+  scale: .92;
+  transition-duration: var(--qv-dur-1);
+  transition-timing-function: var(--qv-ease-out);
+}
+.share-option:active,
+.menu-item:active {
+  scale: .985;
+  transition-duration: var(--qv-dur-1);
+}
+
+/* 4d. hover, real mouse/trackpad only */
+@media (hover: hover) and (pointer: fine) {
+  #verse-controls .control-item:hover,
+  #audioControls > div:hover,
+  #mainShareButton:hover,
+  #toggleTranslationButton:hover,
+  #bookmarkButtonpopup:hover,
+  #searchButton:hover,
+  #voiceSearchButton:hover,
+  #clearBookmarksButton:hover,
+  #updateGoalButton:hover,
+  #closePopupButton:hover,
+  .menu-button:hover,
+  .btn:hover,
+  .theme-chip:hover,
+  .theme-btn:hover,
+  .popup button:hover,
+  .contact-button:hover,
+  .reset-stats-button:hover,
+  .add-category-btn:hover,
+  .social-link:hover,
+  .srm-act:hover,
+  .srm-chip:hover,
+  .srm-more button:hover,
+  .share-option:hover,
+  .menu-item:hover,
+  .srm-card:hover,
+  .srm-card.is-active,
+  .title-search:not(.is-focused) .ts-bar:hover { translate: 0 -1px; }
+
+  /* the gear turns a little; close buttons turn a quarter */
+  #menuArrow:hover { rotate: 40deg; }
+  .srm-close:hover,
+  .menu-close:hover { rotate: 90deg; }
+
+  /* one light sweep across the search bar */
+  .title-search:not(.is-focused) .ts-bar:hover::after {
+    animation: qv-sweep 700ms var(--qv-ease-out);
+  }
+}
+
+/* 4e. play/pause and loop icons swap softly */
+#audioIcon[src*="727240"] { animation: qv-swap-a var(--qv-dur-3) var(--qv-ease-spring); }
+#audioIcon:not([src*="727240"]) { animation: qv-swap-b var(--qv-dur-3) var(--qv-ease-spring); }
+#loopIcon[src*="66758"] { animation: qv-swap-a var(--qv-dur-3) var(--qv-ease-spring); }
+#loopIcon:not([src*="66758"]) { animation: qv-swap-b var(--qv-dur-3) var(--qv-ease-spring); }
+
+
+/* ───────────── 5. Loading (the only infinite animations) ───────────── */
+
+.ts-spinner { animation: qv-spin .8s linear infinite; }   /* display:none unless .is-loading */
+.loading-spinner { animation: qv-spin .9s linear infinite; }
+
+/* #loadingSpinner ring lives in 03 (overlays) */
+
+/* search-results progress line: transform instead of `left`,
+   and only while actually loading */
+.srm-progress::before {
+  left: 0;
+  animation: none;
+}
+.srm.is-loading .srm-progress::before {
+  animation: qv-indeterminate 1.1s var(--qv-ease-inout) infinite;
+}
+
+/* skeleton shimmer: a transform sweep on a pseudo-element
+   (was background-position, which repaints every frame) */
+.srm-skel i,
+.ts-skel i {
+  position: relative;
+  overflow: hidden;
+  animation: none;
+  background-position: 50% 0;
+}
+.srm-skel i::after,
+.ts-skel i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .10), transparent);
+  transform: translateX(-100%);
+  animation: qv-sweep 1.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+
+/* ───────────── 6. Retire old decorative loops ───────────── */
+
+.ts-ph-title { animation: none; background-position: 50% 0; }   /* was a 6s background loop */
+.ts-caret { animation: none; }                                  /* steady caret, no blink loop */
+.crescent-moon,
+.lantern { animation: none; }                                   /* text-shadow glow loop */
+.loading-skeleton { animation: none; }                          /* background-position loop */
+#verse-container.fade { animation: none; }                      /* old 1s opacity dip on the card */
+.add-category-section { animation: qv-rise var(--qv-dur-2) var(--qv-ease-out); }
+
+
+/* ───────────── 7. Phones / touch: lighter ───────────── */
+
+@media (hover: none), (max-width: 768px) {
+  /* thinner, tighter glow ring; still opacity-only */
+  #verse-container.vx-glow > #verse-content::after {
+    box-shadow: 0 0 0 1px rgba(217, 178, 111, .45);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--secondary-gold) 50%, transparent);
+    animation-duration: var(--qv-dur-4);
+  }
+  /* no hover-only motion on touch */
+  #menuArrow:hover,
+  .srm-close:hover,
+  .menu-close:hover { rotate: none; }
+  .title-search:not(.is-focused) .ts-bar:hover::after { animation: none; }
+}
+
+
+/* ───────────── 8. Reduced motion ─────────────
+   Everything becomes instant; spinners become a slow opacity pulse. */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .ts-spinner,
+  .loading-spinner,
+  #loadingSpinner::before,
+  #dataLoadingOverlay p::before {
+    transform: none !important;
+    animation: qv-pulse 1.6s ease-in-out infinite !important;
+  }
+  .srm.is-loading .srm-progress::before {
+    transform: translateX(75%) !important;
+    animation: qv-pulse 1.6s ease-in-out infinite !important;
+  }
+
+  .srm-skel i::after,
+  .ts-skel i::after,
+  #verse-container.vx-glow > #verse-content::after { display: none; }
+
+  #verse .vx-w { opacity: 1; transform: none; }
+  #translation:not(.show),
+  #second-translation:not(.show) { transform: none; }
+
+  #verse-controls .control-item:hover,
+  #verse-controls .control-item:active,
+  #audioControls > div:active,
+  #menuArrow:hover,
+  .srm-close:hover,
+  .menu-close:hover { translate: none; scale: none; rotate: none; }
+}
+
+</style>
 </head>
 <body>
 
@@ -5805,17 +9487,6 @@ body {
           <img src="https://cdn.iconscout.com/icon/premium/png-256-thumb/forward-s-7395166-6066422.png?f=webp&w=256" alt="Forward" width="40" height="40">
         </div>
       </div>
-<!-- Sleep-timer modal -->
-<div id="sleepTimerModal" class="modal" style="display:none">
-  <div class="modal-content">
-    <span class="close" onclick="closeSleepTimer()">&times;</span>
-    <h2>Stop audio after …</h2>
-    <button class="btn" onclick="setSleepTimer(15)">15 min</button>
-    <button class="btn" onclick="setSleepTimer(30)">30 min</button>
-    <button class="btn" onclick="setSleepTimer(60)">60 min</button>
-    <button class="btn" onclick="setSleepTimer(0)">Cancel timer</button>
-  </div>
-</div>
 
       <!-- Verse Display & Translations -->
       <p id="verse" lang="ar" dir="rtl"></p>
@@ -5840,10 +9511,6 @@ body {
         
       </div>
 
-      <!-- Data Loading Overlay -->
-      <div id="dataLoadingOverlay" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center;">
-        <p style="color: #fff; font-size: 1.5em;">Loading data...</p>
-      </div>
     </div>
 
 <!-- ─── VERSE CONTROLS ─── -->
@@ -5860,7 +9527,7 @@ body {
        onclick="fetchPreviousVerse()"></i>
     <span class="control-label">Previous</span>
   </div>
-  <div class="control-item">
+  <div class="control-item" id="autoChangeControl">
     <i class="fi fi-rr-clock-future-past control-icon"
        title="Auto Change"
        onclick="toggleVerseChange()"></i>
@@ -5944,8 +9611,7 @@ body {
         <textarea id="noteInput"
                   placeholder="Write your thoughts or reflections here..."
                   rows="3"
-                  aria-label="Bookmark notes">
-                </textarea>
+                  aria-label="Bookmark notes"></textarea>
       </div>
 
       <!-- Action Buttons -->
@@ -6764,9 +10430,11 @@ function updateVerseUI(verseData, translationData, wordByWordData = null) {
         function startVerseChangeTimer() {
           if (verseChangeTimer) {
             clearInterval(verseChangeTimer);
+            verseChangeTimer = null;
           }
           // In full-surah mode, do not auto-switch random verses; audio controls the flow
           if (AUDIO_MODE === 'chapter') {
+            syncAutoChangeState();
             return;
           }
           
@@ -6781,6 +10449,13 @@ function updateVerseUI(verseData, translationData, wordByWordData = null) {
           } else {
             // Sequential playback: handled in the centralized 'ended' listener
           }
+          syncAutoChangeState();
+        }
+
+        // Shows the Auto Change button as "on" while the timer runs
+        function syncAutoChangeState() {
+          const item = document.getElementById('autoChangeControl');
+          if (item) item.classList.toggle('is-active', !!verseChangeTimer);
         }
         
         
@@ -7513,6 +11188,7 @@ fetchReciters();
       clearInterval(verseChangeTimer);
       verseChangeTimer = null;
     }
+    syncAutoChangeState();
   }
   
 let isLooping = false;
@@ -8290,6 +11966,7 @@ function toggleVerseChange() {
     }
     showToast('Automatic verse change started.');
   }
+  syncAutoChangeState();
 }
 function addNewCategory() {
   const newCategoryInput = document.getElementById('newCategoryInput');
@@ -10790,6 +14467,22 @@ function updateView() {
 
   document.addEventListener('DOMContentLoaded', bindDesignerControls);
 </script>
+<!-- Kept at the end of <body> so no card can trap these fixed layers -->
+<!-- Sleep-timer modal -->
+<div id="sleepTimerModal" class="modal" style="display:none">
+  <div class="modal-content">
+    <span class="close" onclick="closeSleepTimer()">&times;</span>
+    <h2>Stop audio after …</h2>
+    <button class="btn" onclick="setSleepTimer(15)">15 min</button>
+    <button class="btn" onclick="setSleepTimer(30)">30 min</button>
+    <button class="btn" onclick="setSleepTimer(60)">60 min</button>
+    <button class="btn" onclick="setSleepTimer(0)">Cancel timer</button>
+  </div>
+</div>
+<!-- Data Loading Overlay -->
+      <div id="dataLoadingOverlay" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center;">
+        <p style="color: #fff; font-size: 1.5em;">Loading data...</p>
+      </div>
 </body>
 </html>
 
