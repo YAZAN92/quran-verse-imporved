@@ -1,0 +1,602 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ABANDON HOPE</title>
+  <style>
+    :root{
+      --bg:#07090b;--fg:#d8e3e7;--accent:#ff2b2b;--muted:#8aa0a6;--glow:#29ffd2;
+    }
+    html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial,sans-serif;}
+    *{box-sizing:border-box}
+
+    /* Fullscreen container */
+    #app{position:relative;min-height:100vh;overflow:hidden}
+
+    /* Matrix canvas background */
+    #matrix{position:fixed;inset:0;z-index:0;opacity:.18;}
+
+    /* Consent / disclaimer modal */
+    .modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:1000;background:rgba(0,0,0,.75);backdrop-filter:blur(4px)}
+    .card{width:min(680px,92vw);background:rgba(8,10,14,.9);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:22px 22px 18px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+    .card h1{margin:0 0 8px;font-size:1.4rem;letter-spacing:.5px}
+    .card p{margin:8px 0;color:var(--muted);line-height:1.5}
+    .row{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+    .toggle{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(255,255,255,.1);border-radius:12px}
+    .toggle input{transform:scale(1.1)}
+    .actions{display:flex;gap:12px;justify-content:flex-end;margin-top:16px}
+    button{background:#0f1418;color:var(--fg);border:1px solid rgba(255,255,255,.12);padding:10px 14px;border-radius:12px;cursor:pointer}
+    button.primary{background:var(--accent);border-color:#d10b0b;color:white;box-shadow:0 0 18px rgba(255,43,43,.3)}
+    button:hover{filter:brightness(1.07)}
+
+    /* UI chrome */
+    header{position:relative;z-index:1;padding:14px 20px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px}
+    .brand{font-weight:700;letter-spacing:.12em;color:#e7f7ff;text-transform:uppercase}
+    .status{font-size:.9rem;color:var(--muted)}
+
+    /* Glitch title */
+    .glitch{position:relative;z-index:1;font-size:clamp(40px,8vw,84px);font-weight:900;letter-spacing:.14em;margin:18px auto 0;text-transform:uppercase;text-align:center;width:100%}
+    .glitch::before,.glitch::after{content:attr(data-text);position:absolute;left:0;top:0;mix-blend-mode:screen;}
+    .glitch::before{transform:translate(2px,-2px);text-shadow:-2px 0 var(--accent);opacity:.7}
+    .glitch::after{transform:translate(-2px,2px);text-shadow:2px 0 var(--glow);opacity:.8}
+    @keyframes flicker{0%,100%{opacity:1} 10%{opacity:.92} 20%{opacity:.4} 22%{opacity:1} 30%{opacity:.85} 40%{opacity:.3} 42%{opacity:1} 70%{opacity:.88}}
+
+    /* Console */
+    #console{position:relative;z-index:1;margin:30px auto 96px;border:1px solid rgba(255,255,255,.08);border-radius:16px;background:linear-gradient(180deg,rgba(8,12,16,.8),rgba(3,5,7,.9));padding:22px;box-shadow:inset 0 0 50px rgba(0,0,0,.4);width:min(1200px,94vw)}
+    #log{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;white-space:pre-wrap;line-height:1.55;font-size:clamp(14px,1.6vw,18px);max-height:58vh;overflow:auto;color:#d7f7ff}
+    .caret{display:inline-block;width:8px;background:#d7f7ff;margin-left:2px;animation:blink 1.1s steps(1) infinite}
+    @keyframes blink{50%{opacity:0}}
+
+    .hint{color:var(--muted);font-size:.95rem;margin:8px auto;max-width:90ch;text-align:center}
+
+    /* Bottom controls */
+    .controls{position:fixed;left:0;right:0;bottom:0;z-index:1;display:flex;gap:16px;justify-content:center;align-items:center;padding:12px 18px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.6));backdrop-filter:blur(4px)}
+    .left,.right{display:flex;gap:10px;align-items:center}
+    .pill{border:1px solid rgba(255,255,255,.1);padding:8px 12px;border-radius:999px;color:var(--muted);font-size:.9rem}
+
+    /* Red overlay glitches */
+    .red-overlay{pointer-events:none;position:fixed;inset:0;background:radial-gradient(1200px 400px at 50% -10%, rgba(255,0,0,.12), transparent 60%), repeating-linear-gradient(0deg, rgba(255,0,0,.04), rgba(255,0,0,.04) 1px, transparent 2px, transparent 4px);mix-blend-mode:screen;opacity:.8;animation:flicker 6s infinite}
+
+    /* Shake effect */
+    @keyframes shake{0%{transform:translate(0,0)}20%{transform:translate(1px,-1px)}40%{transform:translate(-1px,1px)}60%{transform:translate(2px,0)}80%{transform:translate(-2px,1px)}100%{transform:translate(0,0)}}
+    .shake{animation:shake .2s linear 1}
+
+    /* Accessibility: hidden but present for screen readers */
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    /* Intense scare layers */
+    #flash{position:fixed;inset:0;pointer-events:none;background:#fff;opacity:0;z-index:2000;transition:opacity .04s linear}
+    #screamer{position:fixed;inset:0;z-index:2100;opacity:0;pointer-events:none;display:flex;align-items:center;justify-content:center;filter:contrast(1.3) saturate(1.2)}
+    #screamer svg{width:min(90vmin,800px);height:auto;filter:drop-shadow(0 0 40px rgba(255,0,0,.35))}
+    .visible{opacity:1 !important}
+    #blackout{position:fixed;inset:0;z-index:2200;background:#000;opacity:0;display:flex;align-items:center;justify-content:center;color:#ff2b2b;font-weight:900;letter-spacing:.2em;text-transform:uppercase;font-size:clamp(24px,5vw,52px);transition:opacity .5s}
+    /* Vignette overlay for atmosphere */
+    .vignette{position:fixed;inset:0;pointer-events:none;z-index:0;box-shadow:inset 0 0 180px rgba(0,0,0,.75)}
+    .scanlines{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.12;background:repeating-linear-gradient(0deg, rgba(255,255,255,.06), rgba(255,255,255,.06) 1px, transparent 2px, transparent 4px)}
+    #revealGeo{display:none}
+    .toggle{display:none}
+    #app.distort{filter:contrast(1.2) saturate(1.25) hue-rotate(-12deg) brightness(1.05)}
+    @keyframes breathe{0%{filter:brightness(1)}50%{filter:brightness(1.08)}100%{filter:brightness(1)}}
+    #app.breathe{animation:breathe 3.2s ease-in-out infinite}
+    @keyframes zoomPulse{0%{transform:scale(1)}50%{transform:scale(1.035)}100%{transform:scale(1)}}
+    #app.zoom{animation:zoomPulse 2.8s ease-in-out infinite}
+  </style>
+</head>
+<body>
+<div id="app">
+  <canvas id="matrix"></canvas>
+  <div class="red-overlay" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div id="flash" aria-hidden="true"></div>
+  <div id="screamer" aria-hidden="true">
+    <!-- minimalist creepy SVG so we don't need external files -->
+    <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <ellipse cx="256" cy="256" rx="230" ry="240" fill="#0a0a0a" stroke="#b40000" stroke-width="6"/>
+      <circle cx="176" cy="210" r="44" fill="#fefefe"/>
+      <circle cx="336" cy="210" r="44" fill="#fefefe"/>
+      <circle cx="176" cy="210" r="18" fill="#000"/>
+      <circle cx="336" cy="210" r="18" fill="#000"/>
+      <path d="M150 340q106 80 212 0" fill="none" stroke="#fefefe" stroke-width="22" stroke-linecap="round"/>
+      <path d="M210 380q46 26 92 0" fill="none" stroke="#b40000" stroke-width="10" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div id="blackout" aria-hidden="true"><div id="blackoutText">CONNECTION LOST</div></div>
+
+  <header>
+    <div class="brand">Horror Simulation</div>
+    <div class="status" id="status">Offline â€¢ local-only</div>
+  </header>
+
+  <div class="glitch" id="title" data-text="SYSTEM BREACH">SYSTEM BREACH</div>
+
+  <section id="console" aria-live="polite" aria-atomic="false">
+    <div id="log"></div>
+  </section>
+
+  <div class="hint">Press <strong>Esc</strong> anytime to exit fullscreen.</div>
+
+  <div class="controls">
+    <div class="left">
+      <div class="pill" id="sessionId">ID: â€”</div>
+      <button id="revealGeo">Reveal Approx. Location (ask permission)</button>
+    </div>
+    <div class="right">
+      <button id="panic">Exit Simulation</button>
+    </div>
+  </div>
+
+  <!-- Consent Modal -->
+  <div class="modal" id="consentModal">
+    <div class="card" role="dialog" aria-modal="true">
+      <h1>Scary Privacy Demo (Ethical)</h1>
+      <p>This interactive page <strong>simulates a hack-y horror experience</strong> by revealing facts your browser already exposes (device, screen, battery, etc.). Itâ€™s <strong>local-only</strong>: <em>no network requests, no logging, no server</em>. Open your browserâ€™s Network tab to verify.</p>
+      <div class="row">
+        <label class="toggle"><input id="sndToggle" type="checkbox" checked> Enable sound</label>
+        <label class="toggle"><input id="vibToggle" type="checkbox" checked> Allow vibration (supported devices)</label>
+        <label class="toggle"><input id="intenseToggle" type="checkbox" checked> Intense mode (flashes & jump-scare)</label>
+      </div>
+      <p style="margin-top:6px;color:#ff9e9e"><strong>Warning:</strong> Intense mode includes sudden loud sounds, screen shake, and rapid flashes (photosensitive users: disable it).</p>
+      <p style="margin-top:6px">By continuing you agree this is a <strong>consensual</strong> horror demo for personal/educational use. Donâ€™t use it to intimidate others.</p>
+      <div class="actions">
+        <button id="beginBtn" class="primary">Begin</button>
+        <button id="cancelBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  // Surface any runtime errors to the on-screen console
+  window.addEventListener('error', (ev)=>{ try{ document.getElementById('log').textContent += `
+[JS ERROR] ${ev.message}`; }catch(_){} });
+  const logEl = document.getElementById('log');
+  const titleEl = document.getElementById('title');
+  const statusEl = document.getElementById('status');
+  const sessionIdEl = document.getElementById('sessionId');
+  const consentModal = document.getElementById('consentModal');
+  const beginBtn = document.getElementById('beginBtn');
+  const cancelBtn = document.getElementById('cancelBtn');
+  const sndToggle = document.getElementById('sndToggle');
+  const vibToggle = document.getElementById('vibToggle');
+  const intenseToggle = document.getElementById('intenseToggle');
+  const flashEl = document.getElementById('flash');
+  const screamerEl = document.getElementById('screamer');
+  const panicBtn = document.getElementById('panic');
+  const DURATION_MS = 29000; // full-throttle runtime
+
+  // Rebrand modal copy for full-throttle mode
+  try{
+    const h1 = consentModal.querySelector('h1'); if(h1) h1.textContent = 'ABANDON HOPE';
+    const ps = consentModal.querySelectorAll('p');
+    if(ps[0]) ps[0].textContent = 'Intense horror: loud sounds, screen shake, rapid flashes.';
+    if(ps[1]) ps[1].remove();
+  }catch(_){ }
+
+  let audioCtx = null;
+  let masterGain = null;
+  let hbInterval = null; // heartbeat handle
+  function ensureAudio(){
+    if(!audioCtx){
+      audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.6; // global cap
+      masterGain.connect(audioCtx.destination);
+    }
+  }
+  let started = false;
+  let sessionStart = Date.now();
+
+  // Simple 32-bit hash -> hex
+  function hashHex(s){
+    let h = 2166136261 >>> 0; // FNV offset basis
+    for(let i=0;i<s.length;i++){
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return ('00000000'+h.toString(16)).slice(-8).toUpperCase();
+  }
+
+  function caret(){
+    return document.createElement('span');
+  }
+
+  async function typeLine(text, speed=18){
+    return new Promise(resolve=>{
+      const line = document.createElement('div');
+      logEl.appendChild(line);
+      let i=0;
+      const id = setInterval(()=>{
+        line.textContent = text.slice(0, i++);
+        logEl.scrollTop = logEl.scrollHeight;
+        if(i>text.length){clearInterval(id); resolve();}
+      }, speed);
+    });
+  }
+
+  function shake(){
+    document.body.classList.add('shake');
+    setTimeout(()=>document.body.classList.remove('shake'), 220);
+    if (navigator.vibrate && vibToggle.checked) navigator.vibrate([120,60,120]);
+  }
+
+  function tone(freq=80, duration=400){
+    if(!sndToggle.checked) return;
+    try{
+      ensureAudio();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'sawtooth';
+      o.frequency.value = freq;
+      g.gain.value = 0.002;
+      o.connect(g).connect(masterGain);
+      o.start();
+      setTimeout(()=>{o.stop();}, duration);
+    }catch(e){}
+  }
+
+  // Heartbeat loop
+  function startHeartbeat(){
+    if(!sndToggle.checked) return;
+    ensureAudio();
+    let bpm = 48; // will ramp up
+    function thump(){
+      const now = audioCtx.currentTime;
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type='sine'; o.frequency.setValueAtTime(60, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.09, now+0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, now+0.32);
+      o.connect(g).connect(masterGain);
+      o.start(now); o.stop(now+0.34);
+      // second quick beat
+      const o2 = audioCtx.createOscillator();
+      const g2 = audioCtx.createGain();
+      o2.type='sine'; o2.frequency.setValueAtTime(52, now+0.35);
+      g2.gain.setValueAtTime(0.0001, now+0.35);
+      g2.gain.exponentialRampToValueAtTime(0.07, now+0.37);
+      g2.gain.exponentialRampToValueAtTime(0.0001, now+0.63);
+      o2.connect(g2).connect(masterGain);
+      o2.start(now+0.35); o2.stop(now+0.65);
+    }
+    clearInterval(hbInterval);
+    hbInterval = setInterval(()=>{
+      thump();
+      if (navigator.vibrate && vibToggle.checked) navigator.vibrate([30, 40, 30]);
+    }, (60/bpm)*1000);
+
+    // ramp BPM
+    let t=0;
+    const ramp = setInterval(()=>{
+      t+=1; bpm = Math.min(110, 48 + t*2);
+      clearInterval(hbInterval);
+      hbInterval = setInterval(()=>{ thump(); if(navigator.vibrate && vibToggle.checked) navigator.vibrate([20,30,20]); }, (60/bpm)*1000);
+      if(bpm>=110) clearInterval(ramp);
+    }, 3000);
+  }
+
+  // Whispery noise
+  function whisper(duration=2500){
+    if(!sndToggle.checked) return;
+    ensureAudio();
+    const bufferSize = 2 * audioCtx.sampleRate;
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i=0;i<bufferSize;i++){ data[i] = (Math.random()*2-1) * (i/bufferSize); }
+    const noise = audioCtx.createBufferSource(); noise.buffer=buffer; noise.loop=false;
+    const filter = audioCtx.createBiquadFilter(); filter.type='bandpass'; filter.frequency.value=800;
+    const g = audioCtx.createGain(); g.gain.value=0.03;
+    noise.connect(filter).connect(g).connect(masterGain);
+    noise.start();
+    setTimeout(()=>{try{noise.stop();}catch(_){}}
+    , duration);
+  }
+
+  // Low, unsettling bass drone with slow breathing LFO
+  let dread = null;
+  function dreadBass(){
+    if(!sndToggle.checked) return;
+    ensureAudio();
+    if(dread) return dread;
+    const o = audioCtx.createOscillator(); o.type='sine'; o.frequency.value=36;
+    const g = audioCtx.createGain(); g.gain.value=0.002;
+    const lfo = audioCtx.createOscillator(); lfo.frequency.value=0.28;
+    const lfoGain = audioCtx.createGain(); lfoGain.gain.value=0.006;
+    lfo.connect(lfoGain).connect(g.gain);
+    o.connect(g).connect(masterGain);
+    const now = audioCtx.currentTime; o.start(now); lfo.start(now);
+    dread = {o,g,lfo,lfoGain};
+    return dread;
+  }
+
+  // Strobe flash
+  function strobe(times=8){
+    let n=0; const id = setInterval(()=>{
+      flashEl.style.opacity = (n%2===0)? 1 : 0; n++;
+      if(n>times*2){ clearInterval(id); flashEl.style.opacity=0; }
+    }, 45);
+  }
+
+  // Final scream + face
+  function scream(){
+    if(sndToggle.checked){
+      ensureAudio();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type='square'; o.frequency.setValueAtTime(180, audioCtx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(30, audioCtx.currentTime+0.15);
+      g.gain.value=0.001; g.gain.exponentialRampToValueAtTime(0.6, audioCtx.currentTime+0.06);
+      setTimeout(()=>g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime+0.8), 0);
+      o.connect(g).connect(masterGain); o.start(); setTimeout(()=>o.stop(), 900);
+    }
+    screamerEl.classList.add('visible');
+    document.body.classList.add('shake'); setTimeout(()=>document.body.classList.remove('shake'), 800);
+    strobe(20);
+    setTimeout(()=>{screamerEl.classList.remove('visible');}, 1200);
+  }
+
+  // Rising tone for tension before scream
+  function riser(duration=800){
+    if(!sndToggle.checked) return;
+    ensureAudio();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    const now = audioCtx.currentTime;
+    o.type='sawtooth';
+    o.frequency.setValueAtTime(120, now);
+    o.frequency.exponentialRampToValueAtTime(1800, now + duration/1000);
+    g.gain.value = 0.0004;
+    g.gain.exponentialRampToValueAtTime(0.12, now + (duration/1000)*0.9);
+    o.connect(g).connect(masterGain);
+    o.start(now);
+    o.stop(now + duration/1000);
+  }
+
+  function getGLInfo(){
+    try{
+      const c = document.createElement('canvas');
+      const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+      if(!gl) return {};
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      if(ext){
+        return {
+          vendor: gl.getParameter(ext.UNMASKED_VENDOR_WEBGL),
+          renderer: gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)
+        };
+      }
+    }catch(e){}
+    return {};
+  }
+
+  async function getBattery(){
+    try{
+      if(navigator.getBattery){
+        const b = await navigator.getBattery();
+        return { level: Math.round(b.level*100), charging: b.charging };
+      }
+    }catch(e){}
+    return null;
+  }
+
+  async function getUA(){
+    let out = {browser: 'Unknown', os: 'Unknown', arch: '', full: navigator.userAgent};
+    try{
+      if(navigator.userAgentData){
+        const d = await navigator.userAgentData.getHighEntropyValues(['platform','platformVersion','architecture','bitness','model','uaFullVersion']);
+        out.browser = (navigator.userAgentData.brands||[]).map(b=>b.brand+" "+b.version).join(', ');
+        out.os = d.platform + (d.platformVersion?(' '+d.platformVersion):'');
+        out.arch = d.architecture + (d.bitness?(' '+d.bitness):'');
+        out.model = d.model||'';
+      } else {
+        const ua = navigator.userAgent;
+        out.full = ua;
+        if(/Windows NT/.test(ua)) out.os = 'Windows';
+        else if(/Mac OS X/.test(ua)) out.os = 'macOS';
+        else if(/Android/.test(ua)) out.os = 'Android';
+        else if(/Linux/.test(ua)) out.os = 'Linux';
+        else if(/iPhone|iPad|iPod/.test(ua)) out.os = 'iOS';
+        const m = ua.match(/(Chrome|Firefox|Edg|Safari|OPR)\/([\d.]+)/);
+        if(m){
+          const map = {Edg:'Edge',OPR:'Opera'};
+          out.browser = (map[m[1]]||m[1]) + ' ' + m[2];
+        }
+      }
+    }catch(e){}
+    return out;
+  }
+
+  function fadeOutAudio(ms=1200){
+    try{
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+      masterGain.gain.exponentialRampToValueAtTime(0.0001, now + ms/1000);
+    }catch(_){}
+  }
+
+  function endSequence(handles={}){
+    try{ clearInterval(handles.ambientId); }catch(_){}
+    try{ clearInterval(handles.glitchId); }catch(_){}
+    try{ clearInterval(hbInterval); }catch(_){}
+    fadeOutAudio(1600);
+    const b = document.getElementById('blackout');
+    const t = document.getElementById('blackoutText');
+    if(b && t){
+      t.textContent = 'CONNECTION LOST';
+      b.style.opacity = 1;
+      setTimeout(()=>{ t.textContent = 'SESSION TERMINATED'; }, 1100);
+    }
+    setTimeout(()=>{ try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(_){ } }, 2000);
+  }
+
+  function getFacts(){
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone||'Unknown';
+    const now = new Date();
+    const res = screen.width+"x"+screen.height+" @"+screen.colorDepth+"-bit";
+    const lang = (navigator.languages||[navigator.language||'']).join(', ');
+    const cores = navigator.hardwareConcurrency||'?';
+    const mem = navigator.deviceMemory? (navigator.deviceMemory+" GB") : 'Unknown';
+    const dnt = (navigator.doNotTrack=='1')? 'enabled' : 'disabled';
+    const net = (navigator.connection)? {
+      type: navigator.connection.effectiveType,
+      down: navigator.connection.downlink,
+      rtt: navigator.connection.rtt
+    } : null;
+    const ref = document.referrer || 'none';
+    const touch = ('ontouchstart' in window);
+    const lsCount = (function(){ try{ return Object.keys(localStorage).length; }catch(e){ return 0; } })();
+    return { tz, now, res, lang, cores, mem, dnt, net, ref, touch, lsCount };
+  }
+
+  async function reveal(){
+    if(started) return; started = true;
+
+    // Try fullscreen (must be from user gesture)
+    try{ await document.documentElement.requestFullscreen(); }catch(e){}
+    consentModal.style.display='none'; intenseToggle.checked = true;
+    titleEl.setAttribute('data-text','YOU HAVE BEEN TRACKED');
+    titleEl.textContent='YOU HAVE BEEN TRACKED';
+    statusEl.textContent = 'LINK ESTABLISHED';
+    try{ document.getElementById('app').classList.add('breathe','distort'); dreadBass(); }catch(_){}
+
+    statusEl.textContent = 'Simulating â€¢ local-only';
+
+    const ua = await getUA();
+    const gfx = getGLInfo();
+    const bat = await getBattery();
+    const f = getFacts();
+    statusEl.textContent = 'LINK ESTABLISHED';
+
+    const fpString = [ua.browser, ua.os, ua.arch, f.tz, f.res, f.lang, f.cores, f.mem, f.dnt, JSON.stringify(gfx)].join('|');
+    const fp = hashHex(fpString);
+    sessionIdEl.textContent = 'ID: '+fp;
+
+    // Dramatic log
+    await typeLine('[BOOT] Initializing linkâ€¦'); tone(120,300);
+    await typeLine('[SCAN] Reading surface telemetryâ€¦');
+    await typeLine(`â€¢ Device: ${ua.os} â€¢ Browser: ${ua.browser}${ua.arch?(' â€¢ '+ua.arch):''}`);
+    await typeLine(`â€¢ Screen: ${f.res} â€¢ Cores: ${f.cores} â€¢ Memory: ${f.mem}`);
+    if(bat) await typeLine(`â€¢ Battery: ${bat.level}% ${bat.charging?'(charging)':''}`);
+    if(gfx.vendor||gfx.renderer) await typeLine(`â€¢ Graphics: ${(gfx.vendor||'Unknown')} â€¢ ${(gfx.renderer||'Unknown')}`);
+    await typeLine(`â€¢ Time Zone: ${f.tz} â€¢ Local Time: ${f.now.toLocaleString()}`);
+    await typeLine(`â€¢ Languages: ${f.lang}`);
+    if(f.net) await typeLine(`â€¢ Network: ${f.net.type} ~${f.net.down}Mbps, RTTâ‰ˆ${f.net.rtt}ms`);
+    await typeLine(`â€¢ Referrer: ${f.ref}`);
+    await typeLine(`â€¢ Touch: ${f.touch?'yes':'no'} â€¢ LocalStorage keys: ${f.lsCount}`);
+
+    shake(); tone(60,500);
+    await typeLine('');
+    await typeLine(`[TRACE] Fingerprint hash: ${fp}`);
+    await typeLine('[FEED] Signal locked.');
+    // Build-up sequence if intense
+    if(intenseToggle.checked){
+await typeLine('[WARN] Unauthorized process detectedâ€¦'); shake();
+setTimeout(()=>startHeartbeat(), 1200);
+      setTimeout(()=>whisper(2800), 1800);
+      setTimeout(()=>{titleEl.setAttribute('data-text','DO NOT MOVE'); titleEl.textContent='DO NOT MOVE';}, 2600);
+      setTimeout(()=>strobe(10), 3600);
+      setTimeout(()=>{ titleEl.setAttribute('data-text','STAY VERY STILL'); titleEl.textContent='STAY VERY STILL'; }, 5200);
+      setTimeout(()=>whisper(3000), 6000);
+      setTimeout(()=>{ shake(); strobe(14); }, 7600);
+      // Final hit
+      setTimeout(()=>riser(900), 8800);
+      setTimeout(()=>{ scream(); titleEl.setAttribute('data-text','I SEE YOU'); titleEl.textContent='I SEE YOU'; }, 9800);
+    }
+
+    // Ambient + timeline
+    let ambientId = setInterval(()=>{shake(); tone(70,200);}, 14000 + Math.random()*6000);
+    let glitchId = setInterval(glitchOnce, 2500 + Math.random()*3000);
+    setTimeout(()=>{ document.getElementById('app').classList.add('distort','zoom'); }, 2000);
+    setTimeout(()=>{ try{ strobe(16); scream(); }catch(_){ } }, 12500);
+    setTimeout(()=>{ titleEl.setAttribute('data-text','DON\'T BLINK'); titleEl.textContent='DON\'T BLINK'; whisper(2200); strobe(8); }, 15000);
+    setTimeout(()=>{ titleEl.setAttribute('data-text','IT\'S IN THE ROOM'); titleEl.textContent='IT\'S IN THE ROOM'; shake(); tone(50,500); }, 18000);
+    setTimeout(()=>{ titleEl.setAttribute('data-text','RUN'); titleEl.textContent='RUN'; strobe(18); scream(); }, 22000);
+    setTimeout(()=>{ strobe(24); }, 26000);
+    setTimeout(()=>{ endSequence({ambientId, glitchId}); }, DURATION_MS);
+  }
+
+  // Matrix background
+  function startMatrix(){
+    const c = document.getElementById('matrix');
+    const ctx = c.getContext('2d');
+    function resize(){ c.width = innerWidth; c.height = innerHeight; }
+    addEventListener('resize', resize); resize();
+    const mchars = 'abcdefghijklmnopqrstuvwxyz0123456789$#@!*%+=-^';
+    const chars = 'ã‚¢ã‚«ã‚µã‚¿ãƒŠãƒãƒžãƒ¤ãƒ©ãƒ¯0123456789$#@!*%+=-âˆŽ';
+    const fontSize = 16;
+    let columns = Math.floor(c.width / fontSize);
+    let drops = Array(columns).fill(1);
+    function draw(){
+      ctx.fillStyle = 'rgba(0,0,0,0.08)';
+      ctx.fillRect(0,0,c.width,c.height);
+      ctx.fillStyle = '#29ffd2';
+      ctx.font = fontSize+'px monospace';
+      for(let i=0;i<drops.length;i++){
+        const text = mchars[Math.floor(Math.random()*mchars.length)];
+        ctx.fillText(text, i*fontSize, drops[i]*fontSize);
+        if(drops[i]*fontSize > c.height && Math.random() > .975){ drops[i] = 0; }
+        drops[i]++;
+      }
+      requestAnimationFrame(draw);
+    }
+    draw();
+  }
+
+  // Geo handler (permission-based)
+  function revealGeo(){
+    if(!navigator.geolocation){ typeLine('[GEO] Not supported by this browser.'); return; }
+    navigator.geolocation.getCurrentPosition(pos=>{
+      const {latitude, longitude, accuracy} = pos.coords;
+      typeLine(`[GEO] Coordinates: ${latitude.toFixed(4)}, ${longitude.toFixed(4)} (Â±${Math.round(accuracy)}m)`);
+      shake(); tone(90,300);
+      typeLine('[GEO] Note: No reverse geocoding is performed. Coordinates are not sent anywhere.');
+    }, err=>{
+      typeLine(`[GEO] Permission denied or unavailable (${err.code}).`);
+    }, {enableHighAccuracy:false, timeout:8000, maximumAge:0});
+  }
+
+  // Controls
+  // Robust handler (prevents bubbling issues)
+  beginBtn.addEventListener('click', (e)=>{
+    e.preventDefault(); e.stopPropagation();
+    try{ reveal(); }catch(err){ console.error(err); typeLine('[ERR] '+(err&&err.message?err.message:err)); }
+  });
+  // Also allow Enter/Space on the modal and click anywhere to begin
+  consentModal.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); beginBtn.click(); }});
+  consentModal.addEventListener('click', (e)=>{ if(e.target.id==='cancelBtn') return; if(e.target===consentModal || e.target.closest('.card')){ beginBtn.click(); }});
+  cancelBtn.addEventListener('click', ()=>{
+    consentModal.querySelector('.card p').textContent = 'No problem! You can close this tab at any time.';
+  });
+  panicBtn.addEventListener('click', ()=>{
+    try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(e){}
+    // brief fade to reduce abruptness
+    document.body.style.transition='filter .18s';
+    document.body.style.filter='grayscale(1)';
+    setTimeout(()=>location.reload(), 180);
+  });
+  document.addEventListener('keydown', (e)=>{ if(e.key==='Escape'){ try{document.exitFullscreen();}catch(_){} } });
+
+  // Subtle periodic title glitching
+  function glitchOnce(){
+    const current = titleEl.getAttribute('data-text') || titleEl.textContent || '';
+    const pool = '!@#$%^&*_-+=<>/\\';
+    const g = current.split('').map(ch => (Math.random()<0.08? pool[Math.floor(Math.random()*pool.length)] : ch)).join('');
+    titleEl.setAttribute('data-text', g);
+    titleEl.textContent = g;
+    setTimeout(()=>{
+      titleEl.setAttribute('data-text', current);
+      titleEl.textContent = current;
+    }, 120);
+  }
+  // glitching cadence is controlled by reveal() timeline
+
+  // Start visuals
+  startMatrix();
+})();
+</script>
+</body>
+</html>
