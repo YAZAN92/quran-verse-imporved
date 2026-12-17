@@ -13411,7 +13411,9 @@ function updateView() {
     items = [...panel.querySelectorAll('.ts-item')];
     items.forEach((el, i) => { el.id = `ts-opt-${i}`; el.setAttribute('role', 'option'); el.style.setProperty('--i', i); });
     setActive(items.length ? 0 : -1);
-    open();
+    // A late answer (the debounce fires after Enter) must not reopen the
+    // panel once the search has been submitted and the field has lost focus
+    if (document.activeElement === input) open();
   }
   function setActive(i) {
     items.forEach((el) => { el.classList.remove('is-active'); el.setAttribute('aria-selected', 'false'); });
