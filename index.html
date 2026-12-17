@@ -10091,7 +10091,7 @@ function parseTajweed(raw){
 async function fetchTajweedHTML(surah,ayah){
   const res = await fetch(`https://api.alquran.cloud/v1/ayah/${surah}:${ayah}/quran-tajweed`);
   const raw = (await res.json()).data.text;
-  return parseTajweed(raw);
+  return parseTajweed(stripLeadingBasmala(raw, surah, ayah));
 }
 
         
@@ -10149,9 +10149,63 @@ const themes = {
      window.location.href = "https://www.instagram.com/1__7yzn/";
     }        
     const API_BASE_URL = 'https://api.alquran.cloud/v1/ayah';
-    const EDITION_IDENTIFIER = 'ar.alf'; // Default edition identifier  
-     let EDITIONS = 'ar.Alafasy';
-    // Quran.com recitation (per-ayah) ID; default Mishari Alafasy
+    // Arabic text edition for the verse on screen. Audio does NOT come from
+    // here (see RECITATION_ID / getAudioUrl). This used to be an AlQuran Cloud
+    // *audio* edition and the reciter menu overwrote it, so picking e.g. an
+    // English reciter replaced the Arabic verse with English text.
+    let EDITIONS = 'quran-uthmani';
+
+    /* ---------- Quran structure (Hafs, 114 surahs, 6236 ayahs) ---------- */
+    const AYAH_COUNTS = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,
+      112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,
+      60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,
+      36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+    const TOTAL_AYAHS = 6236;
+
+    // Absolute ayah number (1..6236) -> "surah:ayah", or null
+    function verseNumberToKey(n) {
+      n = Number(n);
+      if (!Number.isInteger(n) || n < 1 || n > TOTAL_AYAHS) return null;
+      for (let s = 0; s < AYAH_COUNTS.length; s++) {
+        if (n <= AYAH_COUNTS[s]) return `${s + 1}:${n}`;
+        n -= AYAH_COUNTS[s];
+      }
+      return null;
+    }
+
+    // Parses "2:255", "2 : 255" or an absolute number like "262".
+    // Returns { surah, ayah, key } with both numbers in range, or null.
+    function parseVerseKey(value) {
+      const str = String(value ?? '').trim();
+      let m = str.match(/^(\d{1,3})\s*:\s*(\d{1,3})$/);
+      if (!m) {
+        const key = /^\d{1,4}$/.test(str) ? verseNumberToKey(parseInt(str, 10)) : null;
+        if (!key) return null;
+        m = key.match(/^(\d+):(\d+)$/);
+      }
+      const surah = parseInt(m[1], 10);
+      const ayah = parseInt(m[2], 10);
+      if (surah < 1 || surah > 114 || ayah < 1 || ayah > AYAH_COUNTS[surah - 1]) return null;
+      return { surah, ayah, key: `${surah}:${ayah}` };
+    }
+
+    // AlQuran Cloud puts the Basmala in front of ayah 1 of every surah except
+    // 1 (where it IS ayah 1) and 9 (which has none). It isn't part of the ayah,
+    // the translation and the Quran.com audio don't include it, so drop it.
+    // Works on plain text and on the raw quran-tajweed markup ([h:1[ٱ]…).
+    function stripLeadingBasmala(text, surah, ayah) {
+      if (!text || Number(ayah) !== 1 || Number(surah) === 1 || Number(surah) === 9) return text;
+      const tokens = String(text).replace(/^\uFEFF/, '').trim().split(/\s+/);
+      if (tokens.length < 5) return text;
+      const plain = tokens.slice(0, 4).join(' ')
+        .replace(/\[[a-z](?::\d+)?\[/gi, '').replace(/\]/g, '')          // tajweed markers
+        .replace(/[\u0640\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')         // tatweel + harakat
+        .replace(/[\u0671\u0622\u0623\u0625]/g, '\u0627');               // alef forms -> ا
+      if (plain !== 'بسم الله الرحمن الرحيم') return text;
+      return tokens.slice(4).join(' ');
+    }
+
+    // Quran.com per-ayah recitation ID; default Mishari Alafasy
     let RECITATION_ID = parseInt(localStorage.getItem('selectedQdcRecitationId') || '7', 10);
     // Audio mode: 'ayah' (segmented) or 'chapter' (full surah)
     let AUDIO_MODE = localStorage.getItem('audioMode') || 'ayah';
@@ -10295,20 +10349,19 @@ async function getAudioUrl(target) {
     if (typeof target === 'string' && target.includes(':')) {
       surahNumber = parseInt(target.split(':')[0], 10);
     } else if (typeof target === 'number') {
-      // resolve via AlQuran Cloud absolute verse number -> S:A
-      const mapResp = await axios.get(`${API_BASE_URL}/${target}`);
-      const d = mapResp?.data?.data;
-      surahNumber = d?.surah?.number;
+      // absolute verse number -> surah (local table, no extra request)
+      const key = verseNumberToKey(target);
+      surahNumber = key ? parseInt(key, 10) : null;
     } else {
       // use current page state
       surahNumber = (typeof currentSurah !== 'undefined' && currentSurah) ? currentSurah : null;
       if (!surahNumber) {
         const verseContainer = document.getElementById('verse-container');
-        const key = verseContainer?.dataset?.verseReference;
-        if (key) surahNumber = parseInt(key.split(':')[0], 10);
+        const parsed = parseVerseKey(verseContainer?.dataset?.verseReference);
+        if (parsed) surahNumber = parsed.surah;
       }
     }
-    if (!surahNumber) throw new Error('No surah to build chapter audio URL');
+    if (!(surahNumber >= 1 && surahNumber <= 114)) throw new Error('No surah to build chapter audio URL');
     const resp = await axios.get(`https://api.quran.com/api/v4/chapter_recitations/${CHAPTER_RECITATION_ID}/${surahNumber}`);
     const url = resp?.data?.audio_file?.audio_url;
     if (!url) throw new Error('Chapter audio not available');
@@ -10320,18 +10373,21 @@ async function getAudioUrl(target) {
   if (typeof target === 'string' && target.includes(':')) {
     verseKey = target.trim();
   } else if (typeof target === 'number') {
-    const map = await axios.get(`${API_BASE_URL}/${target}`);
-    const d = map?.data?.data;
-    verseKey = `${d.surah.number}:${d.numberInSurah}`;
+    verseKey = verseNumberToKey(target);
   } else {
     const verseContainer = document.getElementById('verse-container');
     verseKey = verseContainer?.dataset?.verseReference;
   }
+  // Quran.com only accepts "surah:ayah" keys; normalise (also handles a stray absolute number)
+  verseKey = parseVerseKey(verseKey)?.key || (/^\d+:\d+$/.test(String(verseKey || '').trim()) ? String(verseKey).trim() : null);
   if (!verseKey) throw new Error('Verse reference is undefined.');
   const qdcResp = await axios.get(`https://api.quran.com/api/v4/recitations/${RECITATION_ID}/by_ayah/${encodeURIComponent(verseKey)}`);
   const item = qdcResp?.data?.audio_files?.[0];
   if (!item?.url) throw new Error('Quran.com audio not available');
-  return `https://verses.quran.com/${item.url}`;
+  // Most recitations return a path relative to verses.quran.com, some a full URL
+  if (/^https?:\/\//i.test(item.url)) return item.url;
+  if (item.url.startsWith('//')) return `https:${item.url}`;
+  return `https://verses.quran.com/${item.url.replace(/^\/+/, '')}`;
 }
 
         
@@ -10420,7 +10476,8 @@ function updateVerseUI(verseData, translationData, wordByWordData = null) {
   }
 
   // Update the verse content without the verse number
-  const verseText = verseData.text.replace(/\d+$/, '').trim(); // Remove trailing numbers
+  const verseText = stripLeadingBasmala(verseData.text, verseData.surah.number, verseData.numberInSurah)
+    .replace(/\d+$/, '').trim(); // Remove trailing numbers
   lastPlainVerseText = verseText; // restored when tajwīd colours are switched off
   verseElement.innerHTML = verseText;
 
@@ -10759,12 +10816,14 @@ function forwardAudio(seconds = 10) {
         }
         
       
-        function getRandomVerseNumber(currentVerseNumber) {
-            const totalVerses = 6236; // Total number of verses in the Quran
+        // Uniform pick from 1..6236, never the verse already on screen.
+        // (The parameter used to shadow the global and was never passed, so
+        // "New Verse" could land on the same verse.)
+        function getRandomVerseNumber(excludeNumber = currentVerseNumber) {
             let randomVerseNumber;
             do {
-                randomVerseNumber = Math.floor(Math.random() * totalVerses) + 1; // Random number between 1 and 6236
-            } while (randomVerseNumber === currentVerseNumber);
+                randomVerseNumber = Math.floor(Math.random() * TOTAL_AYAHS) + 1;
+            } while (randomVerseNumber === Number(excludeNumber));
             return randomVerseNumber;
         }
         
@@ -11311,22 +11370,10 @@ function toggleTafsir() {
 }
 
 
-const languageMap = {
-  ar: 'Arabic',
-  en: 'English',
-  ur: 'Urdu',
-  fr: 'French',
-  ru: 'Russian',
-  id: 'Indonesian',
-  bn: 'Bengali',
-  tr: 'Turkish',
-  fa: 'Farsi',
-  // Add more as needed
-};
 
-// Per-ayah reciters from Quran.com (same API the player uses), so every
-// option is an id that /recitations/{id}/by_ayah understands.
-const FALLBACK_AYAH_RECITERS = [
+// Per-ayah reciters come from Quran.com, the same API that serves the audio
+// (getAudioUrl), so every option is an ID that by_ayah actually accepts.
+const FALLBACK_RECITATIONS = [
   { id: 7,  name: 'Mishari Rashid al-Afasy' },
   { id: 2,  name: 'AbdulBaset AbdulSamad (Murattal)' },
   { id: 1,  name: 'AbdulBaset AbdulSamad (Mujawwad)' },
@@ -11338,24 +11385,25 @@ const FALLBACK_AYAH_RECITERS = [
   { id: 9,  name: 'Mohamed Siddiq al-Minshawi (Murattal)' },
   { id: 8,  name: 'Mohamed Siddiq al-Minshawi (Mujawwad)' },
   { id: 10, name: "Sa'ud ash-Shuraym" },
-  { id: 11, name: 'Mohamed al-Tablawi' }
+  { id: 11, name: 'Mohamed al-Tablawi' },
 ];
 
+// Per-ayah reciters from Quran.com (same API the player uses), so every
+// option is an id that /recitations/{id}/by_ayah understands.
 async function fetchReciters() {
   const reciterDropdown = document.getElementById('reciterDropdown');
   if (!reciterDropdown) return;
-  let list = FALLBACK_AYAH_RECITERS;
+  let list = FALLBACK_RECITATIONS;
   try {
     const response = await axios.get('https://api.quran.com/api/v4/resources/recitations?language=en');
-    const recitations = response?.data?.recitations;
-    if (Array.isArray(recitations) && recitations.length) {
-      list = recitations
-        .filter(r => Number.isFinite(r.id))
-        .map(r => ({
-          id: r.id,
-          name: `${(r.translated_name && r.translated_name.name) || r.reciter_name}${r.style ? ` (${r.style})` : ''}`
-        }));
-    }
+    const fromApi = (response?.data?.recitations || [])
+      .filter(r => r && Number.isFinite(Number(r.id)))
+      .map(r => {
+        const name = r.reciter_name || (r.translated_name && r.translated_name.name) || `Reciter ${r.id}`;
+        const style = r.style && !name.includes(r.style) ? ` (${r.style})` : '';
+        return { id: Number(r.id), name: name + style };
+      });
+    if (fromApi.length) list = fromApi;
   } catch (error) {
     console.error('Error fetching reciters:', error);
   }
@@ -11367,15 +11415,12 @@ async function fetchReciters() {
     option.textContent = r.name;
     reciterDropdown.appendChild(option);
   });
-  // Show the saved reciter (options exist only now)
-  reciterDropdown.value = String(RECITATION_ID);
-  if (reciterDropdown.value !== String(RECITATION_ID)) {
-    const option = document.createElement('option');
-    option.value = String(RECITATION_ID);
-    option.textContent = `Reciter #${RECITATION_ID}`;
-    reciterDropdown.appendChild(option);
-    reciterDropdown.value = String(RECITATION_ID);
+
+  // Show the reciter that's actually in use; if a saved ID no longer exists, go back to Alafasy
+  if (!list.some(r => r.id === RECITATION_ID)) {
+    RECITATION_ID = list.some(r => r.id === 7) ? 7 : list[0].id;
   }
+  reciterDropdown.value = String(RECITATION_ID);
 }
 
 // Call this function on page load to populate the dropdown
@@ -11416,6 +11461,50 @@ function populateChapterReciters() {
   });
   // set selection
   sel.value = String(CHAPTER_RECITATION_ID);
+  checkChapterRecitersAgainstApi(list);
+}
+
+// The IDs above can't be checked offline. Compare them with Quran.com's own
+// list once: fix names that don't match, drop IDs it doesn't have, and move
+// off a saved/default ID that doesn't exist (the old default could be wrong).
+async function checkChapterRecitersAgainstApi(curated) {
+  const sel = document.getElementById('chapterReciterDropdown');
+  if (!sel) return;
+  let apiList;
+  try {
+    const resp = await axios.get('https://api.quran.com/api/v4/resources/chapter_reciters?language=en');
+    apiList = (resp?.data?.reciters || []).filter(r => r && Number.isFinite(Number(r.id)));
+  } catch (err) {
+    console.warn('Could not check full-surah reciters:', err);
+    return;
+  }
+  if (!apiList.length) return;
+  const nameOf = r => (r.translated_name && r.translated_name.name) || r.name || r.reciter_name || '';
+  const byId = new Map(apiList.map(r => [Number(r.id), r]));
+
+  const checked = curated
+    .filter(c => byId.has(c.id))
+    .map(c => ({ id: c.id, name: nameOf(byId.get(c.id)) || c.name }));
+  // Keep Yasser Al-Dossary in the list even if his ID differs from ours
+  const yasser = apiList.find(r => /yas+er/i.test(nameOf(r)) && /d[ou]s+ar/i.test(nameOf(r)));
+  if (yasser && !checked.some(c => c.id === Number(yasser.id))) {
+    checked.unshift({ id: Number(yasser.id), name: nameOf(yasser) });
+  }
+  if (!checked.length) return;
+
+  sel.innerHTML = '';
+  checked.forEach(r => {
+    const opt = document.createElement('option');
+    opt.value = String(r.id);
+    opt.textContent = r.name;
+    sel.appendChild(opt);
+  });
+  const hasSavedChoice = !!localStorage.getItem('chapterRecitationId');
+  if (!checked.some(c => c.id === CHAPTER_RECITATION_ID) || (!hasSavedChoice && yasser)) {
+    CHAPTER_RECITATION_ID = yasser ? Number(yasser.id) : checked[0].id;
+    localStorage.setItem('chapterRecitationId', String(CHAPTER_RECITATION_ID));
+  }
+  sel.value = String(CHAPTER_RECITATION_ID);
 }
 
 function changeAudioMode(mode) {
@@ -11440,11 +11529,11 @@ function changeChapterReciter(id) {
   if (!Number.isFinite(parsed)) return;
   CHAPTER_RECITATION_ID = parsed;
   localStorage.setItem('chapterRecitationId', String(parsed));
-  // If currently playing in chapter mode, swap source
-  if (AUDIO_MODE === 'chapter' && currentAudioPlayer) {
-    const key = document.getElementById('verse-container')?.dataset?.verseReference;
-    updateAudioSource(key || null);
-    showToast('Full Surah reciter changed');
+  showToast('Full Surah reciter changed');
+  // If a surah is playing, restart it with the new reciter
+  // (this called updateAudioSource, which doesn't exist, and threw)
+  if (AUDIO_MODE === 'chapter' && currentAudioPlayer && !currentAudioPlayer.paused) {
+    playAudio();
   }
 }
 
@@ -11982,17 +12071,24 @@ async function populateEditionDropdown() {
     editionSelect.innerHTML = '';
     secondEditionSelect.innerHTML = '<option value="">None</option>';
 
+    // Translations and transliteration only. 'quran' type editions are Arabic
+    // script (quran-tajweed even shows raw [h:1[…] markup), not translations.
     editions.forEach(edition => {
-      if (edition.format === 'text' && (edition.type === 'translation' || edition.type === 'quran')) {
+      if (edition.format === 'text' && (edition.type === 'translation' || edition.type === 'transliteration')) {
         const option = document.createElement('option');
         option.value = edition.identifier;
-        option.text = `${edition.language.toUpperCase()} - ${edition.name}`;
+        option.text = `${edition.language.toUpperCase()} - ${edition.englishName || edition.name}`;
         editionSelect.appendChild(option);
 
         const secondOption = option.cloneNode(true);
         secondEditionSelect.appendChild(secondOption);
       }
     });
+
+    // Show the editions actually in use (the saved value was applied before
+    // these options existed, so the menu showed the first edition instead)
+    editionSelect.value = TRANSLATION_EDITIONS;
+    secondEditionSelect.value = SECOND_TRANSLATION_EDITIONS || '';
   } catch (error) {
     console.error('Error fetching editions:', error);
   }
@@ -12136,8 +12232,16 @@ function highlightSearchTerms(text, searchQuery) {
 
 async function displayVerseByKey(verseKey) {
   try {
-    // Split the verseKey (e.g., "2:255") into surah and ayah numbers
-    const [surah, ayah] = verseKey.split(':');
+    // Validate "surah:ayah" (e.g. "2:255") before asking the API
+    const parsed = parseVerseKey(verseKey);
+    if (!parsed) {
+      const s = parseInt(String(verseKey).split(':')[0], 10);
+      showToast(s >= 1 && s <= 114
+        ? `Surah ${s} has ${AYAH_COUNTS[s - 1]} verses.`
+        : 'There are 114 surahs. Try something like 2:255.');
+      return;
+    }
+    const { surah, ayah } = parsed;
 
     // Fetch the verse details from Quran.com API
     const verseData = await getVerseDataBySurahAyah(surah, ayah);
@@ -12471,8 +12575,10 @@ async function fetchIslamicDate() {
 
       // Update the calendar display
       document.querySelector('.calendar-short strong').innerText = `${hijriDate}`;
+      // hijri.date is already "DD-MM-YYYY"; use the day number here so it
+      // doesn't read "26-06-1448 Jumada al-akhirah, 1448"
       document.querySelector('.calendar-full .date-row:nth-child(2) strong').innerText = 
-        `${hijriDate} ${hijriMonth}, ${hijriYear}`;
+        `${data.data.hijri.day} ${hijriMonth}, ${hijriYear}`;
       document.querySelector('.calendar-full .date-row:nth-child(4) strong').innerText = 
         `${gregorianDay}, ${gregorianDate}`;
 
@@ -13263,11 +13369,13 @@ function handleURLAndHistory() {
     const baseUrl = window.location.origin + window.location.pathname;
     window.history.replaceState({}, '', baseUrl);
     
-    // Load the specific verse from the shared link
-    const [surah, ayah] = verseReference.split(':');
-    if (surah && ayah) {
-      return { surah, ayah };
+    // Load the specific verse from the shared link ("2:255"; older links
+    // may carry the absolute number, e.g. "262"). Reject anything out of range.
+    const parsed = parseVerseKey(verseReference);
+    if (parsed) {
+      return { surah: parsed.surah, ayah: parsed.ayah };
     }
+    if (typeof showToast === 'function') showToast("That shared verse link isn't valid, showing a random verse.");
   }
   return null;
 }
