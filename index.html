@@ -24,6 +24,7 @@
     <meta name="apple-mobile-web-app-title" content="Quran Verse">
     <title>Random Quranic Verse</title>
     <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="WEBSITE%20111ICON.png">
     <meta name="theme-color" content="#1A1410">
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -5413,6 +5414,204 @@ input:checked + .slider::before {
   .vx-w { opacity: 1; transform: none; filter: none; animation: none; }
   #verse.vx-fade, #translation.vx-rise, #verse-number.vx-rise, #verse-container.vx-glow { animation: none; }
 }
+
+/* ═══════════ Phones: layout ═══════════
+   One place for phone layout. Before, a dozen fixed widgets sat on top of
+   each other (share + progress top-left, calendar + translation arrow +
+   control bar along the bottom), and the verse box was capped at 70vh with
+   overflow hidden, so long verses and translations were cut off. */
+body {
+  min-height: 100vh;
+  min-height: 100dvh;   /* iOS: ignore the collapsing URL bar */
+  height: auto;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (max-width: 600px) {
+  :root {
+    --m-safe-top: env(safe-area-inset-top, 0px);
+    --m-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --m-top-bar: calc(12px + var(--m-safe-top));
+    --m-bottom-bar: calc(76px + var(--m-safe-bottom));
+  }
+
+  html, body { overflow-x: hidden; }
+  body {
+    justify-content: flex-start;
+    /* room for the fixed header (buttons + search) and the bottom control bar */
+    padding-top: calc(var(--m-top-bar) + 118px) !important;
+    padding-bottom: calc(var(--m-bottom-bar) + 16px) !important;
+  }
+
+  /* Header row: share on the left, settings gear on the right */
+  .share-button-container {
+    top: var(--m-top-bar) !important;
+    left: 12px !important;
+    right: auto !important;
+    transform: none !important;
+  }
+  #mainShareButton {
+    min-height: 44px;
+    padding: 8px 14px;
+    font-size: 15px;
+  }
+  #menu {
+    top: var(--m-top-bar) !important;
+    right: 12px !important;
+  }
+  #menuArrow {
+    margin: 0 !important;
+    width: 44px;
+    height: 44px;
+    padding: 0 !important;
+    font-size: 26px !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Search sits under the header row, full width */
+  .title-search,
+  .title-search.is-focused {
+    top: calc(var(--m-top-bar) + 56px);
+    width: calc(100vw - 24px);
+    max-width: none;
+  }
+  .ts-bar { height: 48px; }
+  .ts-kbd { display: none; }   /* no "/" shortcut on a phone */
+
+  /* Progress, calendar: part of the page instead of floating over it */
+  .progress-container {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    width: min(320px, calc(100vw - 24px)) !important;
+    margin: 0 auto 8px !important;
+  }
+  .calendar-container {
+    position: static !important;
+    margin: 4px auto 8px;
+    max-width: calc(100vw - 24px);
+  }
+  .calendar-container:hover { max-height: 22px; padding: 10px 0; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3); }
+  .calendar-container:hover .calendar-full { opacity: 0; transform: translateY(-10px); pointer-events: none; }
+  .calendar-container:hover .calendar-short { opacity: 1; transform: none; }
+  .calendar-container.expanded { max-height: 220px; padding: 20px; padding-top: 1px; }
+  .calendar-container.expanded .calendar-full { opacity: 1; transform: none; pointer-events: auto; }
+  .calendar-container.expanded .calendar-short { opacity: 0; }
+
+  /* Verse card: full width, grows with the verse, page scrolls normally */
+  #verse-container {
+    width: calc(100vw - 24px) !important;
+    max-width: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 auto !important;
+    padding: 18px 16px !important;
+    border-radius: 18px;
+  }
+  #verse:not(.hidden-verse) { overflow: visible !important; }
+  #verse {
+    font-size: 1.75rem;
+    line-height: 2.1;          /* room for harakat without clipping */
+    word-spacing: 0.08em;
+  }
+  #translations-container { max-height: none !important; overflow: visible !important; }
+  #translation.show,
+  #second-translation.show { max-height: none !important; overflow: visible !important; }
+  #translation, #second-translation { font-size: 1.02rem; line-height: 1.6; }
+  #verse-number { font-size: 1rem; }
+
+  /* Translation arrow: back inside the card, not floating over the controls */
+  #toggleTranslationButton {
+    position: static !important;
+    align-self: center !important;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* Audio row: bigger tap targets, wraps instead of overflowing */
+  #audioControls { flex-wrap: wrap; gap: 6px !important; }
+  #audioControls > div { min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; }
+  #audioControls img { width: 34px; height: 34px; }
+  #progressControl { width: 100%; gap: 8px; }
+  #progressSlider { flex: 1 1 auto; min-width: 0; }
+
+  /* Bottom control bar: full width, safe-area aware, never covers content */
+  #verse-controls {
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: none !important;
+    box-sizing: border-box;
+    justify-content: space-around !important;
+    gap: 0 !important;
+    padding: 6px 4px calc(6px + var(--m-safe-bottom)) !important;
+    border-radius: 18px 18px 0 0 !important;
+    overflow-x: auto;
+  }
+  #verse-controls .control-item {
+    flex: 1 1 0;
+    min-width: 52px;
+    min-height: 52px;
+    padding: 4px 0 !important;
+    margin: 0 !important;
+  }
+  #verse-controls .control-label { font-size: 11px; white-space: nowrap; }
+
+  /* Same action as "Bookmarks" in the control bar; it only covered it */
+  #bottom-right-buttons { display: none !important; }
+
+  /* Toast above the control bar */
+  #toast { bottom: calc(var(--m-bottom-bar) + 12px) !important; }
+
+  /* Sheets and dialogs fit the screen */
+  .modal-content, .popup, #bookmarksPopup, .about-container {
+    max-width: calc(100vw - 24px) !important;
+    max-height: calc(100dvh - 48px) !important;
+    overflow-y: auto;
+    box-sizing: border-box;
+  }
+}
+
+/* ═══════════ Touch screens and small screens: speed ═══════════
+   Background blur is one of the most expensive things a phone can paint,
+   and this page had ~60 blurred layers over a full-screen photo. */
+@media (hover: none), (max-width: 768px) {
+  *, *::before, *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  /* Keep the glass look readable without the blur */
+  #verse-container, .ts-bar, #menuArrow, #verse-controls, .menu-items {
+    background-color: rgba(26, 20, 16, 0.9) !important;
+  }
+
+  /* Constant background animations repaint every frame; stop them */
+  .ts-ph-title { animation: none !important; background-position: 0 0; }
+  .crescent-moon, .lantern { animation: none !important; }
+  #verse-container.vx-glow { animation: none !important; }
+  .vx-w { filter: none !important; }
+  @keyframes vx-fade { from { opacity: 0; } to { opacity: 1; } }
+
+  /* Hover effects stick after a tap on phones and look like glitches */
+  .control-item:hover,
+  .control-item:hover img,
+  .control-item:hover .control-icon,
+  #audioControls > div:hover,
+  .ramadan-button:hover { transform: none !important; filter: none !important; }
+
+  /* No double-tap zoom delay on buttons */
+  button, a, select, input, label, [onclick], .control-item, #audioControls > div {
+    touch-action: manipulation;
+  }
+
+  /* iOS zooms the whole page into any input under 16px */
+  input, select, textarea { font-size: 16px !important; }
+}
 </style>
 </head>
 <body>
@@ -6098,8 +6297,9 @@ window.onload = async () => {
       chapterSel.disabled = AUDIO_MODE !== 'chapter';
     }
     
-    // Activate menu-close functionality
-    closeMenuOnClickOutside();
+    // Outside-click closing is handled by menuManager.handleOutsideClick.
+    // Running closeMenuOnClickOutside() too closed the menu twice per tap and
+    // cut its closing animation short (the flicker on phones).
 
     // Override fetchVerse to update progress when a verse is fetched
     const originalFetchVerse = fetchVerse;
@@ -10359,7 +10559,11 @@ function updateView() {
     if (!text) return;
 
     let total = 500;
-    if (!quickFollowUp && verse.children.length === 0) {
+    // Word-by-word animation is skipped on phones: it splits the Arabic into
+    // hundreds of animated spans and then swaps them back, which stutters and
+    // makes the text jump at the end.
+    const lightMotion = window.matchMedia && window.matchMedia('(hover: none), (max-width: 768px)').matches;
+    if (!quickFollowUp && !lightMotion && verse.children.length === 0) {
       const words = text.split(/\s+/);
       const step = Math.min(70, 1100 / Math.max(words.length, 1));  // long verses still finish quickly
       quietly(() => { verse.innerHTML = words.map((w, i) => `<span class="vx-w" style="--vx-d:${Math.round(i * step)}ms">${esc(w)}</span>`).join(' '); });
@@ -10398,8 +10602,16 @@ function updateView() {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistration().then(reg => {
         if (!reg) navigator.serviceWorker.register('sw.js').catch(console.error);
+        else reg.update().catch(() => {});   // pick up a new sw.js promptly
       }).catch(()=>{});
     }
+  })();
+
+  // Calendar opens on hover with a mouse; on phones, tap to open/close it
+  (function calendarTap(){
+    const cal = document.getElementById('islamic-calendar');
+    if (!cal) return;
+    cal.addEventListener('click', () => cal.classList.toggle('expanded'));
   })();
 
   function getVerseBits() {
