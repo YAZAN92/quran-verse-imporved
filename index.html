@@ -11,32 +11,31 @@
     </script>
     <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-rounded/css/uicons-regular-rounded.css'>
     <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/2.6.0/uicons-thin-rounded/css/uicons-thin-rounded.css'>
-    <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-straight/css/uicons-regular-straight.css'>
-    <link
-    rel="stylesheet"
-    href="https://cdn-uicons.flaticon.com/uicons-regular-rounded/css/uicons-regular-rounded.css"
-  />  
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Quran Verse">
-    <title>Random Quranic Verse</title>
+    <title>Random Quranic Verse · Quran Verse</title>
+    <meta name="description" content="A random verse from the Holy Quran in Arabic with translation, tafsir and audio recitation. Bookmark verses, search the Quran and track your daily reading.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Quran Verse">
+    <meta property="og:title" content="Random Quranic Verse · Quran Verse">
+    <meta property="og:description" content="A random verse from the Holy Quran with translation, tafsir and audio recitation.">
+    <meta property="og:image" content="https://yazan92.github.io/quran-verse-imporved/icons/icon-512.png">
+    <meta name="twitter:card" content="summary">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="apple-touch-icon" href="WEBSITE%20111ICON.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="theme-color" content="#1A1410">
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/2.6.0/uicons-solid-rounded/css/uicons-solid-rounded.css'>    <link rel="shortcut icon" type="image/x-icon" href="WEBSITE ICON.png" />
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
     <!-- Font and Style Links -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Roboto&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Lateef&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Lateef&family=Roboto&display=swap" rel="stylesheet">
-    <!-- Arabic-capable font families -->
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700&family=Lateef:wght@400;700&family=Reem+Kufi:wght@400;700&family=Scheherazade+New:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+    <!-- One request for every font the page uses (was four overlapping requests) -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700&family=Lateef:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Roboto&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
     <style>
       /* Mobile app-like polish */
       html, body {
@@ -6553,7 +6552,7 @@ button:hover { transform: none; }
 
 /* playing (pause icon is showing): soft halo */
 #audioControl.is-active,
-#audioControl:has(#audioIcon[src*="727240"]) {
+#audioControl:has(#audioIcon[src*="pause"]) {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .28),
     0 0 0 4px color-mix(in srgb, var(--qv-gold) 22%, transparent),
@@ -9326,7 +9325,7 @@ html:has(.theme-btn.light-theme.active) {
   <div class="about-container" id="aboutContainer" onclick="event.stopPropagation()">
     <div class="about-header">
       <h2>About Quranic Verse</h2>
-      <button class="close-button" onclick="hideAbout()">&times;</button>
+      <button class="close-button" onclick="hideAbout()" aria-label="Close About">&times;</button>
     </div>
     <div class="about-content">
       <section class="about-section">
@@ -9361,10 +9360,10 @@ html:has(.theme-btn.light-theme.active) {
         <p>For bug reports, feedback, or suggestions:</p>
         <div class="contact-buttons">
           <a href="https://github.com/yazan92" target="_blank" class="contact-button github">
-            <img src="https://cdn-icons-png.flaticon.com/512/25/25231.png" alt="GitHub"> GitHub
+            <img src="icons/github.svg" alt=""> GitHub
           </a>
           <a href="https://www.instagram.com/1__7yzn/" target="_blank" class="contact-button instagram">
-            <img src="https://cdn-icons-png.flaticon.com/512/725/725339.png" alt="Instagram"> Instagram
+            <img src="icons/instagram.svg" alt=""> Instagram
           </a>
         </div>
       </section>
@@ -9435,8 +9434,8 @@ html:has(.theme-btn.light-theme.active) {
   <!-- ─── BOTTOM-RIGHT BUTTONS ─── -->
   <div id="bottom-right-buttons" style="position: fixed; bottom: 20px; right: 20px; display: flex; gap: 10px;">
     <div class="tooltip">
-      <button id="bookmarkButtonpopup" onclick="showBookmarksPopup()">
-        <img src="https://cdn-icons-png.flaticon.com/512/15358/15358702.png" alt="Bookmark Icon" width="40" height="40">
+      <button id="bookmarkButtonpopup" onclick="showBookmarksPopup()" aria-label="Bookmarked verses">
+        <img src="icons/bookmarks.svg" alt="" width="40" height="40">
       </button>
       <span class="tooltiptext">Bookmarked Verses</span>
     </div>
@@ -9468,23 +9467,23 @@ html:has(.theme-btn.light-theme.active) {
       <!-- Audio Controls Container -->
       <div id="audioControls" style="display: flex; align-items: center; justify-content: center; gap: 10px;">
         <div id="loopControl" onclick="toggleLoop()">
-          <img id="loopIcon" src="https://cdn-icons-png.flaticon.com/512/4700/4700580.png" alt="Loop Off" width="40" height="40">
+          <img id="loopIcon" src="icons/repeat.svg" alt="Loop Off" width="40" height="40">
         </div>
         <!-- Sleep-timer -->
 <div id="sleepTimerBtn" class="tooltip" onclick="openSleepTimer()">
-  <img src="https://cdn-icons-png.flaticon.com/512/4410/4410341.png"
+  <img src="icons/timer.svg"
        alt="Sleep Timer" width="40" height="40">
   <span class="tooltiptext">Sleep Timer</span>
 </div>
 
         <div id="rewindButton" style="display: none;" onclick="rewindAudio()">
-          <img src="https://cdn.iconscout.com/icon/premium/png-256-thumb/backward-s-7395155-6066411.png?f=webp&w=256" alt="Rewind" width="40" height="40">
+          <img src="icons/rewind.svg" alt="Rewind" width="40" height="40">
         </div>
         <div id="audioControl" onclick="toggleAudio()">
-          <img id="audioIcon" src="https://cdn-icons-png.freepik.com/256/6707/6707113.png" alt="Audio Control" width="40" height="40">
+          <img id="audioIcon" src="icons/play.svg" alt="Play recitation" width="40" height="40">
         </div>
         <div id="forwardButton" style="display: none;" onclick="forwardAudio()">
-          <img src="https://cdn.iconscout.com/icon/premium/png-256-thumb/forward-s-7395166-6066422.png?f=webp&w=256" alt="Forward" width="40" height="40">
+          <img src="icons/forward.svg" alt="Forward" width="40" height="40">
         </div>
       </div>
 
@@ -9666,7 +9665,7 @@ html:has(.theme-btn.light-theme.active) {
             <span class="search-hint">Hint: Use Arabic or English keywords, or Surah:Ayah format.</span>
             <div class="search-button-group">
               <button id="voiceSearchButton" aria-label="Voice Search">
-                <img src="https://cdn-icons-png.flaticon.com/512/3128/3128290.png" alt="Voice" width="24" height="24">
+                <img src="icons/mic.svg" alt="" width="24" height="24">
               </button>
               <button id="searchButton" onclick="performSearch()">Search</button>
             </div>
@@ -9784,7 +9783,7 @@ html:has(.theme-btn.light-theme.active) {
         </div>
       </div>
       <div class="menu-item" id="viewProgressBtn">
-        <img src="https://cdn-icons-png.flaticon.com/512/2040/2040504.png" alt="Progress" width="24" height="24">
+        <img src="icons/progress.svg" alt="" width="24" height="24">
         <span>View Progress</span>
       </div>
       
@@ -9792,10 +9791,10 @@ html:has(.theme-btn.light-theme.active) {
         <button class="menu-button" onclick="showAbout(event)">About</button>
         <div class="social-links">
           <a href="https://github.com/yazan92" target="_blank" class="social-link" aria-label="GitHub">
-            <img src="https://cdn-icons-png.flaticon.com/512/25/25231.png" alt="GitHub" width="30" height="30">
+            <img src="icons/github.svg" alt="" width="30" height="30">
           </a>
           <a href="https://www.instagram.com/1__7yzn/" target="_blank" class="social-link" aria-label="Instagram">
-            <img src="https://cdn-icons-png.flaticon.com/512/174/174855.png" alt="Instagram" width="30" height="30">
+            <img src="icons/instagram.svg" alt="" width="30" height="30">
           </a>
         </div>
       </div>
@@ -9811,32 +9810,32 @@ html:has(.theme-btn.light-theme.active) {
     <!-- ─── SHARE BUTTON ─── -->
     <div id="shareButtonContainer" class="share-button-container">
       <button id="mainShareButton" class="high-contrast-button">
-        <img src="https://static-00.iconduck.com/assets.00/share-icon-2048x1911-60w04qpe.png" alt="Share" width="20" height="20">
+        <img src="icons/share.svg" alt="" width="20" height="20">
         Share Verse
       </button>
       <div id="shareOptions" class="share-options">
         <div class="share-option" onclick="shareOnDevice()">
-          <img src="https://static-00.iconduck.com/assets.00/share-icon-2048x1911-60w04qpe.png"
-               alt="Device Share" width="24" height="24">
+          <img src="icons/share.svg"
+               alt="" width="24" height="24">
           <span>Share via Device</span>
         </div>
         <div class="share-option" onclick="shareOnFacebook()">
-          <img src="https://img.icons8.com/?size=512&id=uLWV5A9vXIPu&format=png" alt="Facebook"> <span>Share on Facebook</span>
+          <img src="icons/facebook.svg" alt=""> <span>Share on Facebook</span>
         </div>
         <div class="share-option" onclick="shareOnTwitter()">
-          <img src="https://static.vecteezy.com/system/resources/previews/042/148/611/non_2x/new-twitter-x-logo-twitter-icon-x-social-media-icon-free-png.png" alt="Twitter"> <span>Share on Twitter</span>
+          <img src="icons/x.svg" alt=""> <span>Share on Twitter</span>
         </div>
         <div class="share-option" onclick="shareOnWhatsApp()">
-          <img src="https://static-00.iconduck.com/assets.00/whatsapp-icon-1020x1024-iykox85t.png" alt="WhatsApp"> <span>Share on WhatsApp</span>
+          <img src="icons/whatsapp.svg" alt=""> <span>Share on WhatsApp</span>
         </div>
         <div class="share-option" onclick="shareOnTelegram()">
-          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Telegram_2019_Logo.svg/2048px-Telegram_2019_Logo.svg.png" alt="Telegram"> <span>Share on Telegram</span>
+          <img src="icons/telegram.svg" alt=""> <span>Share on Telegram</span>
         </div>
         <div class="share-option" onclick="copyLink()">
-          <img src="https://cdn-icons-png.freepik.com/512/10016/10016990.png" alt="Copy Link"> <span>Copy Link</span>
+          <img src="icons/link.svg" alt=""> <span>Copy Link</span>
         </div>
         <div class="share-option" onclick="downloadImage()">
-          <img src="https://static.thenounproject.com/png/4381664-200.png" alt="Download"> <span>Download Image</span>
+          <img src="icons/download.svg" alt=""> <span>Download Image</span>
         </div>
       </div>
     </div>
@@ -10470,7 +10469,7 @@ function updateVerseUI(verseData, translationData, wordByWordData = null) {
 async function handleAudioEnded() {
   isAudioPlaying = false;
   const audioIcon = document.getElementById('audioIcon');
-  if (audioIcon) audioIcon.src = 'https://cdn-icons-png.flaticon.com/512/727/727245.png'; // Play icon
+  if (audioIcon) audioIcon.src = 'icons/play.svg'; // Play icon
 
   if (isSequentialPlayback && isAudioEnabled) {
     if (AUDIO_MODE === 'chapter') {
@@ -10516,7 +10515,7 @@ function forwardAudio(seconds = 10) {
             // Pause the audio
             currentAudioPlayer.pause();
             isAudioPlaying = false;
-            audioIcon.src = 'https://cdn-icons-png.flaticon.com/512/727/727245.png'; // Play icon
+            audioIcon.src = 'icons/play.svg'; // Play icon
             if (!isSequentialPlayback) {
               toggleProgressBar(false); // Hide progress bar only if auto-play is off
             }
@@ -10552,7 +10551,7 @@ function forwardAudio(seconds = 10) {
             isAudioEnabled = true; // Ensure this is set to true when audio plays
 
             // Update the icon to show the pause icon when audio is playing
-            document.getElementById('audioIcon').src = 'https://cdn-icons-png.flaticon.com/512/727/727240.png'; // Pause icon
+            document.getElementById('audioIcon').src = 'icons/pause.svg'; // Pause icon
 
             // Show the forward and rewind buttons
             document.getElementById('rewindButton').style.display = 'block';
@@ -10565,7 +10564,7 @@ function forwardAudio(seconds = 10) {
             console.error('Error playing audio:', error);
             isAudioPlaying = false;
             const icon = document.getElementById('audioIcon');
-            if (icon) icon.src = 'https://cdn-icons-png.flaticon.com/512/727/727245.png'; // Play icon
+            if (icon) icon.src = 'icons/play.svg'; // Play icon
             showToast('Could not play the recitation. Please try again.');
           }
         }
@@ -11149,8 +11148,7 @@ function changeChapterReciter(id) {
   }
 }
 
-// Call this function on page load to populate the dropdown
-fetchReciters();
+// (fetchReciters() already runs once on load, right after its definition)
 
 
 
@@ -11207,14 +11205,14 @@ function toggleLoop() {
   isLooping = !isLooping;
 
   if (isLooping) {
-      loopIcon.src = 'https://cdn-icons-png.flaticon.com/512/66/66758.png'; // Loop On icon
+      loopIcon.src = 'icons/repeat-on.svg'; // Loop On icon
       loopIcon.alt = 'Loop On';
 
       // Pause automatic verse changes while looping, and remember if they were on
       autoChangeWasOnBeforeLoop = !!verseChangeTimer;
       stopVerseChangeTimer();
   } else {
-      loopIcon.src = 'https://cdn-icons-png.flaticon.com/512/4700/4700580.png'; // Loop Off icon
+      loopIcon.src = 'icons/repeat.svg'; // Loop Off icon
       loopIcon.alt = 'Loop Off';
 
       // Only resume automatic changes if they were on before looping
@@ -12452,7 +12450,7 @@ async function fetchPreviousVerse() {
         currentAudioPlayer.pause();
         currentAudioPlayer.currentTime = 0;
         isAudioPlaying = false;
-        document.getElementById('audioIcon').src = 'https://cdn-icons-png.flaticon.com/512/727/727245.png';
+        document.getElementById('audioIcon').src = 'icons/play.svg';
       }
 
       lastVerseTime = Date.now(); // assuming currentTime is timestamp
@@ -12466,7 +12464,7 @@ async function fetchPreviousVerse() {
   }
 }
 
-fetchIslamicDate();
+// fetchIslamicDate() runs from initializeDateUpdates() on DOMContentLoaded
 
 // Add debounced search function
 function debounceSearch(func, wait) {
@@ -14318,7 +14316,7 @@ function updateView() {
     const brand = document.createElement('div');
     brand.className = 'brand';
     const logo = document.createElement('img');
-    logo.src = 'WEBSITE ICON.png';
+    logo.src = 'icons/icon-192.png';
     logo.alt = 'QuranVerse';
     const title = document.createElement('span');
     title.textContent = 'QuranVerse';
@@ -14483,6 +14481,131 @@ function updateView() {
       <div id="dataLoadingOverlay" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center;">
         <p style="color: #fff; font-size: 1.5em;">Loading data...</p>
       </div>
+<script>
+/* Accessibility layer: keyboard + screen-reader support for the icon controls.
+   Many controls are <div>/<i> elements with onclick; this gives them a button
+   role, a name, a tab stop and Enter/Space activation without touching their
+   markup or look. Also keeps live state (play/pause, loop) announced. */
+(function qvA11y() {
+  const CLICKABLE = [
+    '#audioControls > div',
+    '#verse-controls .control-icon',
+    '#shareOptions .share-option',
+    '#viewProgressBtn',
+    '#sleepTimerModal .close',
+    '#islamic-calendar'
+  ].join(',');
+
+  function nameFor(el) {
+    if (el.getAttribute('aria-label')) return null;
+    const t = el.getAttribute('title');
+    if (t) return t;
+    const img = el.querySelector('img[alt]');
+    if (img && img.alt) return img.alt;
+    const txt = (el.textContent || '').trim();
+    if (txt === '\u00d7' || txt === '\u2715') return 'Close';
+    return null;
+  }
+
+  function enhance(root) {
+    (root || document).querySelectorAll(CLICKABLE).forEach((el) => {
+      if (el.dataset.qvA11y) return;
+      el.dataset.qvA11y = '1';
+      if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+      if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
+      const n = nameFor(el);
+      if (n) el.setAttribute('aria-label', n);
+    });
+  }
+
+  // Enter / Space activate any role=button element that isn't a real <button>
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+    if (e.defaultPrevented) return;  // element has its own handler (e.g. the settings gear)
+    const el = e.target;
+    if (!el || el.tagName === 'BUTTON' || el.tagName === 'A' ||
+        el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA') return;
+    if (el.getAttribute('role') !== 'button') return;
+    e.preventDefault();            // Space would otherwise scroll the page
+    el.click();
+  });
+
+  function syncAudioState() {
+    const icon = document.getElementById('audioIcon');
+    const btn = document.getElementById('audioControl');
+    if (!icon || !btn) return;
+    const playing = /pause/.test(icon.getAttribute('src') || '');
+    const label = playing ? 'Pause recitation' : 'Play recitation';
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    if (icon.alt !== label) icon.alt = label;
+  }
+
+  function syncLoopState() {
+    const icon = document.getElementById('loopIcon');
+    const btn = document.getElementById('loopControl');
+    if (!icon || !btn) return;
+    btn.setAttribute('aria-label', 'Loop');
+    btn.setAttribute('aria-pressed', icon.alt === 'Loop On' ? 'true' : 'false');
+  }
+
+  // Arabic snippets rendered by search / suggestions: mark their language
+  function tagArabic(node) {
+    if (!node || node.nodeType !== 1) return;
+    const sel = '[dir="rtl"]:not([lang]), .srm-ar:not([lang])';
+    if (node.matches && node.matches(sel)) node.setAttribute('lang', 'ar');
+    node.querySelectorAll && node.querySelectorAll(sel).forEach((el) => el.setAttribute('lang', 'ar'));
+  }
+
+  function init() {
+    enhance();
+
+    const toast = document.getElementById('toast');
+    if (toast) {
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      toast.setAttribute('aria-atomic', 'true');
+    }
+
+    // Popups and modals: expose them as dialogs named by their heading
+    ['bookmarksPopup', 'bookmarkModal', 'progressPopup', 'aboutContainer', 'sleepTimerModal'].forEach((id) => {
+      const d = document.getElementById(id);
+      if (!d || d.hasAttribute('role')) return;
+      d.setAttribute('role', 'dialog');
+      const h = d.querySelector('h2');
+      if (h && !d.hasAttribute('aria-label')) d.setAttribute('aria-label', h.textContent.trim());
+    });
+
+    document.querySelectorAll('.calendar-container .icon').forEach((el) => el.setAttribute('aria-hidden', 'true'));
+    // The calendar toggles open on tap/Enter; keep its dates as the spoken name
+    const cal = document.getElementById('islamic-calendar');
+    if (cal && 'MutationObserver' in window) {
+      const syncCal = () => cal.setAttribute('aria-expanded', cal.classList.contains('expanded') ? 'true' : 'false');
+      syncCal();
+      new MutationObserver(syncCal).observe(cal, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    const tafsirTitle = document.getElementById('tafsir-title');
+    if (tafsirTitle && !tafsirTitle.lang) tafsirTitle.lang = 'ar';
+    tagArabic(document.body);
+
+    syncAudioState();
+    syncLoopState();
+    const audioIcon = document.getElementById('audioIcon');
+    const loopIcon = document.getElementById('loopIcon');
+    if ('MutationObserver' in window) {
+      if (audioIcon) new MutationObserver(syncAudioState).observe(audioIcon, { attributes: true, attributeFilter: ['src'] });
+      if (loopIcon) new MutationObserver(syncLoopState).observe(loopIcon, { attributes: true, attributeFilter: ['alt', 'src'] });
+      new MutationObserver((muts) => {
+        for (const m of muts) for (const n of m.addedNodes) tagArabic(n);
+      }).observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+  else init();
+})();
+</script>
 </body>
 </html>
 
