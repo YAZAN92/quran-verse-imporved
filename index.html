@@ -2,41 +2,33 @@
 <html lang="en">
 <head>
   
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-    
-      gtag('config', 'G-TZG5YSD728');
-    </script>
     <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-rounded/css/uicons-regular-rounded.css'>
     <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/2.6.0/uicons-thin-rounded/css/uicons-thin-rounded.css'>
-    <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-straight/css/uicons-regular-straight.css'>
-    <link
-    rel="stylesheet"
-    href="https://cdn-uicons.flaticon.com/uicons-regular-rounded/css/uicons-regular-rounded.css"
-  />  
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Quran Verse">
-    <title>Random Quranic Verse</title>
+    <title>Random Quranic Verse · Quran Verse</title>
+    <meta name="description" content="A random verse from the Holy Quran in Arabic with translation, tafsir and audio recitation. Bookmark verses, search the Quran and track your daily reading.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Quran Verse">
+    <meta property="og:title" content="Random Quranic Verse · Quran Verse">
+    <meta property="og:description" content="A random verse from the Holy Quran with translation, tafsir and audio recitation.">
+    <meta property="og:image" content="https://yazan92.github.io/quran-verse-imporved/icons/icon-512.png">
+    <meta name="twitter:card" content="summary">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="apple-touch-icon" href="WEBSITE%20111ICON.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="theme-color" content="#1A1410">
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/2.6.0/uicons-solid-rounded/css/uicons-solid-rounded.css'>    <link rel="shortcut icon" type="image/x-icon" href="WEBSITE ICON.png" />
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
     <!-- Font and Style Links -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Roboto&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Lateef&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Lateef&family=Roboto&display=swap" rel="stylesheet">
-    <!-- Arabic-capable font families -->
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700&family=Lateef:wght@400;700&family=Reem+Kufi:wght@400;700&family=Scheherazade+New:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+    <!-- One request for every font the page uses (was four overlapping requests) -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700&family=Lateef:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Roboto&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
     <style>
       /* Mobile app-like polish */
       html, body {
@@ -6553,7 +6545,7 @@ button:hover { transform: none; }
 
 /* playing (pause icon is showing): soft halo */
 #audioControl.is-active,
-#audioControl:has(#audioIcon[src*="727240"]) {
+#audioControl:has(#audioIcon[src*="pause"]) {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .28),
     0 0 0 4px color-mix(in srgb, var(--qv-gold) 22%, transparent),
@@ -8153,6 +8145,23 @@ html:has(.theme-btn.light-theme.active) {
 @media (hover: hover) {
   #bookmarkedVersesContainer .bookmarkedVerse:hover { background: var(--qv-hover); border-color: var(--qv-line); }
 }
+/* per-bookmark Remove button (small, quiet) */
+#bookmarkedVersesContainer .bookmarkedVerse .bookmark-remove {
+  display: block;
+  margin: var(--qv-s-2) 0 0 auto;
+  padding: 4px 12px;
+  min-height: 0;
+  font: 600 .75rem/1.4 var(--qv-font-ui);
+  color: var(--qv-text-muted);
+  background: transparent;
+  border: 1px solid var(--qv-line);
+  border-radius: var(--qv-r-pill);
+  box-shadow: none;
+  transform: none;
+}
+@media (hover: hover) {
+  #bookmarkedVersesContainer .bookmarkedVerse .bookmark-remove:hover { color: var(--qv-text); border-color: var(--qv-gold-line); transform: none; }
+}
 #bookmarksPopup > button { float: left; width: calc(50% - 5px); }
 #bookmarksPopup > #clearBookmarksButton { float: right; }
 
@@ -9326,7 +9335,7 @@ html:has(.theme-btn.light-theme.active) {
   <div class="about-container" id="aboutContainer" onclick="event.stopPropagation()">
     <div class="about-header">
       <h2>About Quranic Verse</h2>
-      <button class="close-button" onclick="hideAbout()">&times;</button>
+      <button class="close-button" onclick="hideAbout()" aria-label="Close About">&times;</button>
     </div>
     <div class="about-content">
       <section class="about-section">
@@ -9361,10 +9370,10 @@ html:has(.theme-btn.light-theme.active) {
         <p>For bug reports, feedback, or suggestions:</p>
         <div class="contact-buttons">
           <a href="https://github.com/yazan92" target="_blank" class="contact-button github">
-            <img src="https://cdn-icons-png.flaticon.com/512/25/25231.png" alt="GitHub"> GitHub
+            <img src="icons/github.svg" alt=""> GitHub
           </a>
           <a href="https://www.instagram.com/1__7yzn/" target="_blank" class="contact-button instagram">
-            <img src="https://cdn-icons-png.flaticon.com/512/725/725339.png" alt="Instagram"> Instagram
+            <img src="icons/instagram.svg" alt=""> Instagram
           </a>
         </div>
       </section>
@@ -9435,8 +9444,8 @@ html:has(.theme-btn.light-theme.active) {
   <!-- ─── BOTTOM-RIGHT BUTTONS ─── -->
   <div id="bottom-right-buttons" style="position: fixed; bottom: 20px; right: 20px; display: flex; gap: 10px;">
     <div class="tooltip">
-      <button id="bookmarkButtonpopup" onclick="showBookmarksPopup()">
-        <img src="https://cdn-icons-png.flaticon.com/512/15358/15358702.png" alt="Bookmark Icon" width="40" height="40">
+      <button id="bookmarkButtonpopup" onclick="showBookmarksPopup()" aria-label="Bookmarked verses">
+        <img src="icons/bookmarks.svg" alt="" width="40" height="40">
       </button>
       <span class="tooltiptext">Bookmarked Verses</span>
     </div>
@@ -9468,23 +9477,23 @@ html:has(.theme-btn.light-theme.active) {
       <!-- Audio Controls Container -->
       <div id="audioControls" style="display: flex; align-items: center; justify-content: center; gap: 10px;">
         <div id="loopControl" onclick="toggleLoop()">
-          <img id="loopIcon" src="https://cdn-icons-png.flaticon.com/512/4700/4700580.png" alt="Loop Off" width="40" height="40">
+          <img id="loopIcon" src="icons/repeat.svg" alt="Loop Off" width="40" height="40">
         </div>
         <!-- Sleep-timer -->
 <div id="sleepTimerBtn" class="tooltip" onclick="openSleepTimer()">
-  <img src="https://cdn-icons-png.flaticon.com/512/4410/4410341.png"
+  <img src="icons/timer.svg"
        alt="Sleep Timer" width="40" height="40">
   <span class="tooltiptext">Sleep Timer</span>
 </div>
 
         <div id="rewindButton" style="display: none;" onclick="rewindAudio()">
-          <img src="https://cdn.iconscout.com/icon/premium/png-256-thumb/backward-s-7395155-6066411.png?f=webp&w=256" alt="Rewind" width="40" height="40">
+          <img src="icons/rewind.svg" alt="Rewind" width="40" height="40">
         </div>
         <div id="audioControl" onclick="toggleAudio()">
-          <img id="audioIcon" src="https://cdn-icons-png.freepik.com/256/6707/6707113.png" alt="Audio Control" width="40" height="40">
+          <img id="audioIcon" src="icons/play.svg" alt="Play recitation" width="40" height="40">
         </div>
         <div id="forwardButton" style="display: none;" onclick="forwardAudio()">
-          <img src="https://cdn.iconscout.com/icon/premium/png-256-thumb/forward-s-7395166-6066422.png?f=webp&w=256" alt="Forward" width="40" height="40">
+          <img src="icons/forward.svg" alt="Forward" width="40" height="40">
         </div>
       </div>
 
@@ -9666,7 +9675,7 @@ html:has(.theme-btn.light-theme.active) {
             <span class="search-hint">Hint: Use Arabic or English keywords, or Surah:Ayah format.</span>
             <div class="search-button-group">
               <button id="voiceSearchButton" aria-label="Voice Search">
-                <img src="https://cdn-icons-png.flaticon.com/512/3128/3128290.png" alt="Voice" width="24" height="24">
+                <img src="icons/mic.svg" alt="" width="24" height="24">
               </button>
               <button id="searchButton" onclick="performSearch()">Search</button>
             </div>
@@ -9784,7 +9793,7 @@ html:has(.theme-btn.light-theme.active) {
         </div>
       </div>
       <div class="menu-item" id="viewProgressBtn">
-        <img src="https://cdn-icons-png.flaticon.com/512/2040/2040504.png" alt="Progress" width="24" height="24">
+        <img src="icons/progress.svg" alt="" width="24" height="24">
         <span>View Progress</span>
       </div>
       
@@ -9792,10 +9801,10 @@ html:has(.theme-btn.light-theme.active) {
         <button class="menu-button" onclick="showAbout(event)">About</button>
         <div class="social-links">
           <a href="https://github.com/yazan92" target="_blank" class="social-link" aria-label="GitHub">
-            <img src="https://cdn-icons-png.flaticon.com/512/25/25231.png" alt="GitHub" width="30" height="30">
+            <img src="icons/github.svg" alt="" width="30" height="30">
           </a>
           <a href="https://www.instagram.com/1__7yzn/" target="_blank" class="social-link" aria-label="Instagram">
-            <img src="https://cdn-icons-png.flaticon.com/512/174/174855.png" alt="Instagram" width="30" height="30">
+            <img src="icons/instagram.svg" alt="" width="30" height="30">
           </a>
         </div>
       </div>
@@ -9811,32 +9820,32 @@ html:has(.theme-btn.light-theme.active) {
     <!-- ─── SHARE BUTTON ─── -->
     <div id="shareButtonContainer" class="share-button-container">
       <button id="mainShareButton" class="high-contrast-button">
-        <img src="https://static-00.iconduck.com/assets.00/share-icon-2048x1911-60w04qpe.png" alt="Share" width="20" height="20">
+        <img src="icons/share.svg" alt="" width="20" height="20">
         Share Verse
       </button>
       <div id="shareOptions" class="share-options">
         <div class="share-option" onclick="shareOnDevice()">
-          <img src="https://static-00.iconduck.com/assets.00/share-icon-2048x1911-60w04qpe.png"
-               alt="Device Share" width="24" height="24">
+          <img src="icons/share.svg"
+               alt="" width="24" height="24">
           <span>Share via Device</span>
         </div>
         <div class="share-option" onclick="shareOnFacebook()">
-          <img src="https://img.icons8.com/?size=512&id=uLWV5A9vXIPu&format=png" alt="Facebook"> <span>Share on Facebook</span>
+          <img src="icons/facebook.svg" alt=""> <span>Share on Facebook</span>
         </div>
         <div class="share-option" onclick="shareOnTwitter()">
-          <img src="https://static.vecteezy.com/system/resources/previews/042/148/611/non_2x/new-twitter-x-logo-twitter-icon-x-social-media-icon-free-png.png" alt="Twitter"> <span>Share on Twitter</span>
+          <img src="icons/x.svg" alt=""> <span>Share on Twitter</span>
         </div>
         <div class="share-option" onclick="shareOnWhatsApp()">
-          <img src="https://static-00.iconduck.com/assets.00/whatsapp-icon-1020x1024-iykox85t.png" alt="WhatsApp"> <span>Share on WhatsApp</span>
+          <img src="icons/whatsapp.svg" alt=""> <span>Share on WhatsApp</span>
         </div>
         <div class="share-option" onclick="shareOnTelegram()">
-          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Telegram_2019_Logo.svg/2048px-Telegram_2019_Logo.svg.png" alt="Telegram"> <span>Share on Telegram</span>
+          <img src="icons/telegram.svg" alt=""> <span>Share on Telegram</span>
         </div>
         <div class="share-option" onclick="copyLink()">
-          <img src="https://cdn-icons-png.freepik.com/512/10016/10016990.png" alt="Copy Link"> <span>Copy Link</span>
+          <img src="icons/link.svg" alt=""> <span>Copy Link</span>
         </div>
         <div class="share-option" onclick="downloadImage()">
-          <img src="https://static.thenounproject.com/png/4381664-200.png" alt="Download"> <span>Download Image</span>
+          <img src="icons/download.svg" alt=""> <span>Download Image</span>
         </div>
       </div>
     </div>
@@ -9884,7 +9893,6 @@ html:has(.theme-btn.light-theme.active) {
             <button class="reset-stats-button" id="resetProgressButton">Reset All Progress</button>
             <button id="closePopupButton">Close</button>
           </div>
-          <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <script>
         const VERSE_COOLDOWN = 2000; // 2 seconds cooldown
         let lastVerseTime = 0;
@@ -9903,23 +9911,14 @@ html:has(.theme-btn.light-theme.active) {
         let isMenuVisible = false;
         let verseChangeTimer;
         let isAudioPlaying = false;
-        let audioPlayer = new Audio();
         let SECOND_TRANSLATION_EDITIONS = '';
-        let currentPage = 1;
-        let currentQuery = ''
         const VERSE_OF_THE_DAY_INTERVAL = 24 * 60 * 60 * 1000;
 
 window.onload = async () => {
   try {
-    // Re-apply saved mode from last session
-    const savedMode = localStorage.getItem('wallpaperMode') || 'static';
-    document.getElementById('modeSelect').value = savedMode;
-    
-    // If rotation was requested, and we have wallpapers, start it
-    if (savedMode === 'rotation' && userWallpapers.length > 0) {
-      startWallpaperRotation();
-    }
-    
+    // Saved wallpaper mode is re-applied once, on DOMContentLoaded
+    // (it used to be started a second time here).
+
     // Initialize progress tracking
     quranProgress.init();
     readingStreak.init();
@@ -9937,7 +9936,11 @@ window.onload = async () => {
       // Backward compat: try to map legacy AlQuran Cloud identifier if present
       const legacyAlquran = localStorage.getItem('selectedReciter');
       if (legacyAlquran) {
-        const mapped = mapLegacyEditionToQdcId(legacyAlquran);
+        // mapLegacyEditionToQdcId was never written. Calling it threw, which
+        // aborted the whole start-up (no verse) for anyone who had once
+        // changed the reciter. Only use it if it exists.
+        const mapped = (typeof mapLegacyEditionToQdcId === 'function')
+          ? mapLegacyEditionToQdcId(legacyAlquran) : null;
         if (mapped) {
           RECITATION_ID = parseInt(mapped, 10) || 7;
           localStorage.setItem('selectedQdcRecitationId', String(RECITATION_ID));
@@ -9953,6 +9956,9 @@ window.onload = async () => {
         editionSelect.value = savedEdition;
       }
     }
+    // Secondary translation, speed, sequential playback and text size are remembered too
+    SECOND_TRANSLATION_EDITIONS = localStorage.getItem('secondEdition') || '';
+    restoreSavedPlaybackSettings();
     // Init audio mode + chapter reciters
     const modeSel = document.getElementById('audioModeSelect');
     if (modeSel) modeSel.value = AUDIO_MODE;
@@ -9968,11 +9974,17 @@ window.onload = async () => {
     // cut its closing animation short (the flicker on phones).
 
     // Override fetchVerse to update progress when a verse is fetched
+    // (Counts the verse actually shown: the requested number can be empty for a
+    // random pick, and nothing new is shown when the spam cooldown blocks a click.)
     const originalFetchVerse = fetchVerse;
     fetchVerse = async (verseNumber) => {
-      await originalFetchVerse(verseNumber);
-      quranProgress.addVerse(verseNumber);
-      readingGoals.addVerseRead();
+      const before = currentVerseNumber;
+      const result = await originalFetchVerse(verseNumber);
+      if (currentVerseNumber && currentVerseNumber !== before) {
+        quranProgress.addVerse(currentVerseNumber);
+        readingGoals.addVerseRead();
+      }
+      return result;
     };
 
     // Handle URL parameters and history for shared verses
@@ -9992,10 +10004,20 @@ window.onload = async () => {
     }
     
     if (sharedVerse) {
-      // Load the shared verse
-      const verseData = await getVerseDataBySurahAyah(sharedVerse.surah, sharedVerse.ayah);
-      const translationData = await getTranslationDataBySurahAyah(sharedVerse.surah, sharedVerse.ayah);
-      await updateVerseUI(verseData, translationData);
+      // Load the shared verse; a broken link falls back to a random verse
+      // instead of leaving the page empty
+      try {
+        const verseData = await getVerseDataBySurahAyah(sharedVerse.surah, sharedVerse.ayah);
+        const translationData = await getTranslationDataBySurahAyah(sharedVerse.surah, sharedVerse.ayah);
+        updateVerseUI(verseData, translationData);
+        verseHistory.push(verseData.number);
+        currentHistoryIndex = verseHistory.length - 1;
+      } catch (err) {
+        console.error('Shared verse could not be loaded:', err);
+        showToast('That shared verse could not be found. Showing a random verse.');
+        sharedVerse = null;
+        await fetchVerse(getRandomVerseNumber());
+      }
     } else {
       // Load a random verse if no shared verse exists
       const randomVerseNumber = getRandomVerseNumber();
@@ -10012,6 +10034,11 @@ window.onload = async () => {
     // Don't auto-switch away from a verse someone shared with you
     if (!sharedVerse) startVerseChangeTimer();
     await populateEditionDropdown();
+    // The edition lists are filled only now, so show the saved choices in them
+    const editionSel = document.getElementById('editionSelect');
+    if (editionSel && TRANSLATION_EDITIONS) editionSel.value = TRANSLATION_EDITIONS;
+    const secondSel = document.getElementById('secondEditionSelect');
+    if (secondSel) secondSel.value = SECOND_TRANSLATION_EDITIONS || '';
 
   } catch (error) {
     console.error('Error during initialization:', error);
@@ -10050,7 +10077,7 @@ function parseTajweed(raw){
 async function fetchTajweedHTML(surah,ayah){
   const res = await fetch(`https://api.alquran.cloud/v1/ayah/${surah}:${ayah}/quran-tajweed`);
   const raw = (await res.json()).data.text;
-  return parseTajweed(raw);
+  return parseTajweed(stripLeadingBasmala(raw, surah, ayah));
 }
 
         
@@ -10108,9 +10135,63 @@ const themes = {
      window.location.href = "https://www.instagram.com/1__7yzn/";
     }        
     const API_BASE_URL = 'https://api.alquran.cloud/v1/ayah';
-    const EDITION_IDENTIFIER = 'ar.alf'; // Default edition identifier  
-     let EDITIONS = 'ar.Alafasy';
-    // Quran.com recitation (per-ayah) ID; default Mishari Alafasy
+    // Arabic text edition for the verse on screen. Audio does NOT come from
+    // here (see RECITATION_ID / getAudioUrl). This used to be an AlQuran Cloud
+    // *audio* edition and the reciter menu overwrote it, so picking e.g. an
+    // English reciter replaced the Arabic verse with English text.
+    let EDITIONS = 'quran-uthmani';
+
+    /* ---------- Quran structure (Hafs, 114 surahs, 6236 ayahs) ---------- */
+    const AYAH_COUNTS = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,
+      112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,
+      60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,
+      36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+    const TOTAL_AYAHS = 6236;
+
+    // Absolute ayah number (1..6236) -> "surah:ayah", or null
+    function verseNumberToKey(n) {
+      n = Number(n);
+      if (!Number.isInteger(n) || n < 1 || n > TOTAL_AYAHS) return null;
+      for (let s = 0; s < AYAH_COUNTS.length; s++) {
+        if (n <= AYAH_COUNTS[s]) return `${s + 1}:${n}`;
+        n -= AYAH_COUNTS[s];
+      }
+      return null;
+    }
+
+    // Parses "2:255", "2 : 255" or an absolute number like "262".
+    // Returns { surah, ayah, key } with both numbers in range, or null.
+    function parseVerseKey(value) {
+      const str = String(value ?? '').trim();
+      let m = str.match(/^(\d{1,3})\s*:\s*(\d{1,3})$/);
+      if (!m) {
+        const key = /^\d{1,4}$/.test(str) ? verseNumberToKey(parseInt(str, 10)) : null;
+        if (!key) return null;
+        m = key.match(/^(\d+):(\d+)$/);
+      }
+      const surah = parseInt(m[1], 10);
+      const ayah = parseInt(m[2], 10);
+      if (surah < 1 || surah > 114 || ayah < 1 || ayah > AYAH_COUNTS[surah - 1]) return null;
+      return { surah, ayah, key: `${surah}:${ayah}` };
+    }
+
+    // AlQuran Cloud puts the Basmala in front of ayah 1 of every surah except
+    // 1 (where it IS ayah 1) and 9 (which has none). It isn't part of the ayah,
+    // the translation and the Quran.com audio don't include it, so drop it.
+    // Works on plain text and on the raw quran-tajweed markup ([h:1[ٱ]…).
+    function stripLeadingBasmala(text, surah, ayah) {
+      if (!text || Number(ayah) !== 1 || Number(surah) === 1 || Number(surah) === 9) return text;
+      const tokens = String(text).replace(/^\uFEFF/, '').trim().split(/\s+/);
+      if (tokens.length < 5) return text;
+      const plain = tokens.slice(0, 4).join(' ')
+        .replace(/\[[a-z](?::\d+)?\[/gi, '').replace(/\]/g, '')          // tajweed markers
+        .replace(/[\u0640\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')         // tatweel + harakat
+        .replace(/[\u0671\u0622\u0623\u0625]/g, '\u0627');               // alef forms -> ا
+      if (plain !== 'بسم الله الرحمن الرحيم') return text;
+      return tokens.slice(4).join(' ');
+    }
+
+    // Quran.com per-ayah recitation ID; default Mishari Alafasy
     let RECITATION_ID = parseInt(localStorage.getItem('selectedQdcRecitationId') || '7', 10);
     // Audio mode: 'ayah' (segmented) or 'chapter' (full surah)
     let AUDIO_MODE = localStorage.getItem('audioMode') || 'ayah';
@@ -10120,18 +10201,6 @@ const themes = {
   const VERSE_CHANGE_INTERVAL = 10000;
 
 
-  function closeMenuOnClickOutside() {
-  // Add a click event listener to the entire document
-  document.addEventListener('click', (event) => {
-  const menu = document.getElementById('menuItems'); // The menu element
-  const menuArrow = document.getElementById('menuArrow'); // The menu arrow element
-
-  // Check if the menu and menuArrow exist and if the menu is active and the click happened outside of the menu or menu arrow
-  if (menu && menuArrow && menu.classList.contains('active') && !menu.contains(event.target) && !menuArrow.contains(event.target)) {
-    menu.classList.remove('active');
-  }
-});
-}
 
 
 
@@ -10194,35 +10263,16 @@ const themes = {
         verseNumber = getRandomVerseNumber();
       }
 
-      // Reset audio if playing
-      if (currentAudioPlayer && !currentAudioPlayer.paused) {
-        currentAudioPlayer.pause();
-        currentAudioPlayer.currentTime = 0;
-      }
-
       const verseData = await getVerseData(verseNumber);
       const translationData = await getTranslationData(verseNumber);
-
-      let secondTranslationData = null;
-      if (SECOND_TRANSLATION_EDITIONS) {
-        secondTranslationData = await getTranslationDataByEdition(verseNumber, SECOND_TRANSLATION_EDITIONS);
-      }
 
       currentSurah = verseData.surah.number;
       currentAyah = verseData.numberInSurah;
 
+      // updateVerseUI also stops the old verse's recitation, applies tajwīd
+      // colouring and loads the secondary translation
       updateVerseUI(verseData, translationData);
       setVerseReference(`${verseData.surah.number}:${verseData.numberInSurah}`);
-      // Tajwīd colouring is applied inside updateVerseUI (it was fetched twice before)
-
-      if (secondTranslationData) {
-        updateSecondTranslationUI(secondTranslationData.text);
-      } else {
-        const secondTranslationElement = document.getElementById('second-translation');
-        if (secondTranslationElement) {
-          secondTranslationElement.style.display = 'none';
-        }
-      }
 
       resetProgressSlider();
       currentVerseNumber = verseData.number;
@@ -10273,20 +10323,19 @@ async function getAudioUrl(target) {
     if (typeof target === 'string' && target.includes(':')) {
       surahNumber = parseInt(target.split(':')[0], 10);
     } else if (typeof target === 'number') {
-      // resolve via AlQuran Cloud absolute verse number -> S:A
-      const mapResp = await axios.get(`${API_BASE_URL}/${target}`);
-      const d = mapResp?.data?.data;
-      surahNumber = d?.surah?.number;
+      // absolute verse number -> surah (local table, no extra request)
+      const key = verseNumberToKey(target);
+      surahNumber = key ? parseInt(key, 10) : null;
     } else {
       // use current page state
       surahNumber = (typeof currentSurah !== 'undefined' && currentSurah) ? currentSurah : null;
       if (!surahNumber) {
         const verseContainer = document.getElementById('verse-container');
-        const key = verseContainer?.dataset?.verseReference;
-        if (key) surahNumber = parseInt(key.split(':')[0], 10);
+        const parsed = parseVerseKey(verseContainer?.dataset?.verseReference);
+        if (parsed) surahNumber = parsed.surah;
       }
     }
-    if (!surahNumber) throw new Error('No surah to build chapter audio URL');
+    if (!(surahNumber >= 1 && surahNumber <= 114)) throw new Error('No surah to build chapter audio URL');
     const resp = await axios.get(`https://api.quran.com/api/v4/chapter_recitations/${CHAPTER_RECITATION_ID}/${surahNumber}`);
     const url = resp?.data?.audio_file?.audio_url;
     if (!url) throw new Error('Chapter audio not available');
@@ -10298,18 +10347,21 @@ async function getAudioUrl(target) {
   if (typeof target === 'string' && target.includes(':')) {
     verseKey = target.trim();
   } else if (typeof target === 'number') {
-    const map = await axios.get(`${API_BASE_URL}/${target}`);
-    const d = map?.data?.data;
-    verseKey = `${d.surah.number}:${d.numberInSurah}`;
+    verseKey = verseNumberToKey(target);
   } else {
     const verseContainer = document.getElementById('verse-container');
     verseKey = verseContainer?.dataset?.verseReference;
   }
+  // Quran.com only accepts "surah:ayah" keys; normalise (also handles a stray absolute number)
+  verseKey = parseVerseKey(verseKey)?.key || (/^\d+:\d+$/.test(String(verseKey || '').trim()) ? String(verseKey).trim() : null);
   if (!verseKey) throw new Error('Verse reference is undefined.');
   const qdcResp = await axios.get(`https://api.quran.com/api/v4/recitations/${RECITATION_ID}/by_ayah/${encodeURIComponent(verseKey)}`);
   const item = qdcResp?.data?.audio_files?.[0];
   if (!item?.url) throw new Error('Quran.com audio not available');
-  return `https://verses.quran.com/${item.url}`;
+  // Most recitations return a path relative to verses.quran.com, some a full URL
+  if (/^https?:\/\//i.test(item.url)) return item.url;
+  if (item.url.startsWith('//')) return `https:${item.url}`;
+  return `https://verses.quran.com/${item.url.replace(/^\/+/, '')}`;
 }
 
         
@@ -10325,25 +10377,53 @@ async function getVerseData(verseNumber) {
 function handleFileUpload(event) {
   const file = event.target.files[0];
   if (file) {
+    if (file.type && !file.type.startsWith('image/')) {
+      showToast('Please choose an image file');
+      return;
+    }
     const reader = new FileReader();
-    reader.onload = function (e) {
-      const uploadedWallpaper = e.target.result; // Data URL for the uploaded image
+    reader.onload = async function (e) {
+      // Shrink big photos (phone pictures are often 5-10 MB) so the page stays
+      // smooth and the wallpaper fits in storage to survive a reload
+      const uploadedWallpaper = await shrinkWallpaper(e.target.result);
 
-      // Set the uploaded image as the wallpaper
-      document.body.style.backgroundImage = `url('${uploadedWallpaper}')`;
-      document.body.style.backgroundSize = 'cover';
-      document.body.style.backgroundPosition = 'center';
-
-      // Stop wallpaper rotation if active
-      if (wallpaperChangeInterval) {
-        clearInterval(wallpaperChangeInterval);
-      }
-
-      // Add the uploaded image to the dropdown
+      // Add the uploaded image to the dropdown and make it the chosen one
       addUploadedWallpaperToDropdown(uploadedWallpaper);
+      const select = document.getElementById('predefinedWallpapers');
+      if (select) select.value = uploadedWallpaper;
+      setPredefinedWallpaper(uploadedWallpaper);
+
+      try {
+        localStorage.setItem('customWallpaper', uploadedWallpaper);
+      } catch (err) {
+        showToast('Wallpaper set (too large to remember after a reload)');
+      }
     };
     reader.readAsDataURL(file);
   }
+}
+
+// Resize an image data URL to at most 1920px on its long side, as JPEG
+function shrinkWallpaper(dataUrl) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const max = 1920;
+        const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        const out = canvas.toDataURL('image/jpeg', 0.85);
+        resolve(out && out.length < dataUrl.length ? out : dataUrl);
+      } catch (_) {
+        resolve(dataUrl);
+      }
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
 }
 
 
@@ -10362,8 +10442,17 @@ function updateVerseUI(verseData, translationData, wordByWordData = null) {
   currentSurah = verseData.surah.number;
   currentAyah = verseData.numberInSurah;
 
+  // A recitation of a different verse (or surah, in full-surah mode) stops,
+  // and the play button goes back to "play"
+  if (currentAudioPlayer && currentAudioPlayer._qvKey &&
+      currentAudioPlayer._qvKey !== audioKeyFor(verseContainer.dataset.verseReference)) {
+    stopAudioPlayback(true);
+  }
+
   // Update the verse content without the verse number
-  const verseText = verseData.text.replace(/\d+$/, '').trim(); // Remove trailing numbers
+  const verseText = stripLeadingBasmala(verseData.text, verseData.surah.number, verseData.numberInSurah)
+    .replace(/\d+$/, '').trim(); // Remove trailing numbers
+  lastPlainVerseText = verseText; // restored when tajwīd colours are switched off
   verseElement.innerHTML = verseText;
 
   // Update the translation content
@@ -10394,38 +10483,121 @@ function updateVerseUI(verseData, translationData, wordByWordData = null) {
       })
       .catch(err => console.error('Tajwīd fetch failed', err));
   }
+
+  // Secondary translation follows every verse change (search, bookmark,
+  // previous, shared link), not only fetchVerse()
+  refreshSecondTranslation(verseData.number, verseContainer.dataset.verseReference);
+
+  // An open tafsir panel follows the verse too
+  const tafsirPanel = document.getElementById('tafsir-panel');
+  if (tafsirPanel && tafsirPanel.classList.contains('active')) {
+    fetchTafsir(verseContainer.dataset.verseReference);
+  }
+}
+
+// Plain (uncoloured) text of the verse on screen
+let lastPlainVerseText = '';
+
+function refreshSecondTranslation(verseNumber, requestedRef) {
+  if (!SECOND_TRANSLATION_EDITIONS) {
+    updateSecondTranslationUI('');
+    return;
+  }
+  getTranslationDataByEdition(verseNumber, SECOND_TRANSLATION_EDITIONS)
+    .then(data => {
+      const vc = document.getElementById('verse-container');
+      if (vc && vc.dataset.verseReference === requestedRef) updateSecondTranslationUI(data && data.text);
+    })
+    .catch(err => {
+      console.error('Secondary translation failed:', err);
+      updateSecondTranslationUI('');
+    });
+}
+
+/* ---------- Audio helpers ---------- */
+// Identifies what a player is playing, so pause → play resumes instead of
+// restarting, and a verse change only stops audio that belongs to another verse.
+function audioKeyFor(verseRef) {
+  const ref = verseRef || document.getElementById('verse-container')?.dataset?.verseReference || '';
+  if (AUDIO_MODE === 'chapter') return `chapter:${CHAPTER_RECITATION_ID}:${String(ref).split(':')[0]}`;
+  return `ayah:${RECITATION_ID}:${ref}`;
+}
+
+function setAudioIcon(playing) {
+  const icon = document.getElementById('audioIcon');
+  if (icon) icon.src = playing
+    ? 'icons/pause.svg'   // Pause icon
+    : 'icons/play.svg';  // Play icon
+}
+
+// Stops the recitation and resets the controls. forget=true also drops the
+// resume point (used when the verse or reciter changes).
+function stopAudioPlayback(forget) {
+  if (currentAudioPlayer) {
+    currentAudioPlayer.pause();
+    if (forget) currentAudioPlayer._qvKey = null;
+  }
+  isAudioPlaying = false;
+  setAudioIcon(false);
+  const rw = document.getElementById('rewindButton');
+  const fw = document.getElementById('forwardButton');
+  if (rw) rw.style.display = 'none';
+  if (fw) fw.style.display = 'none';
+  if (typeof toggleProgressBar === 'function') toggleProgressBar(false);
+  if (forget) {
+    resetProgressSlider();
+    const ct = document.getElementById('currentTime');
+    if (ct) ct.textContent = '0:00';
+  }
+}
+
+// Called after the reciter or audio mode changes: a playing recitation
+// switches over right away; a paused one starts fresh on the next play.
+function updateAudioSource() {
+  if (isAudioPlaying) {
+    playAudio();
+  } else if (currentAudioPlayer) {
+    currentAudioPlayer._qvKey = null;
+  }
+}
+
+// Old saves kept an AlQuran Cloud audio edition; map it to the Quran.com
+// recitation id that the player uses now (null = keep the default).
+function mapLegacyEditionToQdcId(identifier) {
+  const map = {
+    'ar.abdulbasitmurattal': 2, 'ar.abdurrahmaansudais': 3, 'ar.shaatree': 4,
+    'ar.hanirifai': 5, 'ar.husary': 6, 'ar.alafasy': 7, 'ar.minshawimujawwad': 8,
+    'ar.minshawi': 9, 'ar.saoodshuraym': 10
+  };
+  return map[String(identifier || '').toLowerCase()] || null;
+}
+
+// Speed, sequential playback, text size and wallpaper choice survive a reload
+function restoreSavedPlaybackSettings() {
+  const speed = parseFloat(localStorage.getItem('playbackSpeed'));
+  if (speed >= 0.5 && speed <= 2) {
+    currentPlaybackRate = speed;
+    const slider = document.getElementById('speedSlider');
+    const label = document.getElementById('speedValue');
+    if (slider) slider.value = String(speed);
+    if (label) label.innerText = `${speed}x`;
+  }
+  if (localStorage.getItem('sequentialPlayback') === '1') {
+    isSequentialPlayback = true;
+    const cb = document.getElementById('sequentialPlayback');
+    if (cb) cb.checked = true;
+  }
+  const size = parseFloat(localStorage.getItem('verseSize'));
+  if (size >= 0.8 && size <= 5) {
+    const slider = document.getElementById('sizeSlider');
+    if (slider) slider.value = String(size);
+    const verseElement = document.getElementById('verse');
+    if (verseElement) verseElement.style.fontSize = `${size}em`;
+  }
 }
 
         
           
-        async function playAudioInternal(audioPlayer) {
-            try {
-                const audioUrl = await getAudioUrl();
-        
-                // Clear the existing timer if it exists
-                if (verseChangeTimer) {
-                    clearInterval(verseChangeTimer);
-                }
-        
-                // Set the current audio player
-                currentAudioPlayer = audioPlayer;
-        
-                // Add event listener for when the audio ends
-                audioPlayer.addEventListener('ended', () => {
-                    isAudioPlaying = false;
-                    // Restart the verse change timer
-                    startVerseChangeTimer();
-                });
-        
-                // Set the audio source and play
-                audioPlayer.src = audioUrl;
-                await audioPlayer.play();
-        
-                isAudioPlaying = true;
-            } catch (error) {
-                handleErrors(error, 'Error playing audio:');
-            }
-        }
         
         function startVerseChangeTimer() {
           if (verseChangeTimer) {
@@ -10470,9 +10642,13 @@ function updateVerseUI(verseData, translationData, wordByWordData = null) {
 async function handleAudioEnded() {
   isAudioPlaying = false;
   const audioIcon = document.getElementById('audioIcon');
-  if (audioIcon) audioIcon.src = 'https://cdn-icons-png.flaticon.com/512/727/727245.png'; // Play icon
+  if (audioIcon) audioIcon.src = 'icons/play.svg'; // Play icon
 
   if (isSequentialPlayback && isAudioEnabled) {
+    // Moving on by itself is not a "rapid click": don't let the spam
+    // cooldown block the next verse after a short recitation
+    lastVerseTime = 0;
+    spamCount = 0;
     if (AUDIO_MODE === 'chapter') {
       // Next surah
       let nextSurah = (currentSurah || 1) + 1;
@@ -10516,10 +10692,21 @@ function forwardAudio(seconds = 10) {
             // Pause the audio
             currentAudioPlayer.pause();
             isAudioPlaying = false;
-            audioIcon.src = 'https://cdn-icons-png.flaticon.com/512/727/727245.png'; // Play icon
+            audioIcon.src = 'icons/play.svg'; // Play icon
             if (!isSequentialPlayback) {
               toggleProgressBar(false); // Hide progress bar only if auto-play is off
             }
+          } else if (currentAudioPlayer && currentAudioPlayer._qvKey &&
+                     currentAudioPlayer._qvKey === audioKeyFor() &&
+                     currentAudioPlayer.currentTime > 0 && !currentAudioPlayer.ended) {
+            // Resume where it was paused (restarting a full surah from the top was painful)
+            currentAudioPlayer.play().then(() => {
+              isAudioPlaying = true;
+              setAudioIcon(true);
+              document.getElementById('rewindButton').style.display = 'block';
+              document.getElementById('forwardButton').style.display = 'block';
+              toggleProgressBar(true);
+            }).catch(() => playAudio());
           } else {
             // Play the audio
             playAudio();
@@ -10532,16 +10719,20 @@ function forwardAudio(seconds = 10) {
         
         async function playAudio() {
           try {
+            const audioKey = audioKeyFor();
             const audioUrl = await getAudioUrl();
-        
+            // The verse changed while the address was loading: don't play the old one
+            if (audioKey !== audioKeyFor()) return;
+
             // Stop the current audio if it's playing
             if (currentAudioPlayer) {
               currentAudioPlayer.pause();
               currentAudioPlayer.currentTime = 0; // Reset the current audio
             }
-        
+
             // Initialize a new audio player, keeping the user's volume, speed and loop settings
             currentAudioPlayer = new Audio(audioUrl);
+            currentAudioPlayer._qvKey = audioKey;
             currentAudioPlayer.volume = currentVolume;
             currentAudioPlayer.playbackRate = currentPlaybackRate;
             currentAudioPlayer.loop = isLooping;
@@ -10552,7 +10743,7 @@ function forwardAudio(seconds = 10) {
             isAudioEnabled = true; // Ensure this is set to true when audio plays
 
             // Update the icon to show the pause icon when audio is playing
-            document.getElementById('audioIcon').src = 'https://cdn-icons-png.flaticon.com/512/727/727240.png'; // Pause icon
+            document.getElementById('audioIcon').src = 'icons/pause.svg'; // Pause icon
 
             // Show the forward and rewind buttons
             document.getElementById('rewindButton').style.display = 'block';
@@ -10565,18 +10756,20 @@ function forwardAudio(seconds = 10) {
             console.error('Error playing audio:', error);
             isAudioPlaying = false;
             const icon = document.getElementById('audioIcon');
-            if (icon) icon.src = 'https://cdn-icons-png.flaticon.com/512/727/727245.png'; // Play icon
+            if (icon) icon.src = 'icons/play.svg'; // Play icon
             showToast('Could not play the recitation. Please try again.');
           }
         }
         
       
-        function getRandomVerseNumber(currentVerseNumber) {
-            const totalVerses = 6236; // Total number of verses in the Quran
+        // Uniform pick from 1..6236, never the verse already on screen.
+        // (The parameter used to shadow the global and was never passed, so
+        // "New Verse" could land on the same verse.)
+        function getRandomVerseNumber(excludeNumber = currentVerseNumber) {
             let randomVerseNumber;
             do {
-                randomVerseNumber = Math.floor(Math.random() * totalVerses) + 1; // Random number between 1 and 6236
-            } while (randomVerseNumber === currentVerseNumber);
+                randomVerseNumber = Math.floor(Math.random() * TOTAL_AYAHS) + 1;
+            } while (randomVerseNumber === Number(excludeNumber));
             return randomVerseNumber;
         }
         
@@ -10591,6 +10784,9 @@ function toggleMenu() {
   const overlay = document.getElementById('menuOverlay');
   
   if (menu.classList.contains("active")) {
+    // Already closing (overlay click, outside click and Escape can all land
+    // on the same tap): don't stack a second close timer
+    if (menu.classList.contains("closing")) return;
     // Add closing class for animation
     menu.classList.add("closing");
     
@@ -10631,16 +10827,10 @@ function toggleMenu() {
         function changeVerseSize(size) {
             const verseElement = document.getElementById('verse');
             verseElement.style.fontSize = `${size}em`;
+            localStorage.setItem('verseSize', String(size));
         }
 
         
-        function showMenu() {
-            const menuItems = document.getElementById('menuItems');
-            menuItems.style.width = '20%'; // Adjust the width based on your preference
-            menuItems.style.right = '0';
-            isMenuVisible = true;
-            document.getElementById('menuArrow').classList.add('arrow-rotate');
-        }
         let startX = 0;
 
 // Detect touchstart to track the initial touch point //document.addEventListener('touchstart', handleTouchStart, false);
@@ -10675,25 +10865,11 @@ function toggleMenu() {
 //}
 
 
-function hideMenu() {
-    closeMenu();
-}
         // Prevent the menu from closing when interacting with its content
         document.getElementById('menuItems').addEventListener('click', function (event) {
             event.stopPropagation(); // Prevent the click event from propagating to document
         });
         
-// Close the menu if the user clicks outside the menu (handled by overlay too)
-document.addEventListener('click', function (event) {
-    const menu = document.getElementById('menu');
-    if (isMenuVisible && !menu.contains(event.target)) {
-        closeMenu();
-    }
-});
-        function showVolumeSlider() {
-            const volumeSliderContainer = document.getElementById('volumeSliderContainer');
-            volumeSliderContainer.style.display = 'block';
-        }
         
 function changeVolume(volume) {
     // The players are created with new Audio() and never added to the page,
@@ -10704,33 +10880,20 @@ function changeVolume(volume) {
     if (currentAudioPlayer) currentAudioPlayer.volume = v;
 }
    
-               // Add this function to toggle the reciter list
-        function toggleReciterList() {
-            const reciterList = document.getElementById('reciterList');
-            if (reciterList.style.display === 'none' || !reciterList.style.display) {
-                reciterList.style.display = 'block';
-            } else {
-                reciterList.style.display = 'none';
-            }
-        }
-        function changeReciter(reciterIdentifier) {
-          EDITIONS = reciterIdentifier; // Update the global identifier for the new reciter
-          localStorage.setItem('selectedReciter', reciterIdentifier); // Save the selected reciter for persistence
-      
-          const verseContainer = document.getElementById('verse-container');
-          const verseReference = verseContainer.dataset.verseReference; // Get the current verse reference (e.g., "2:255")
-          showToast('reciter chnaged.');
-
-          if (verseReference) {
-              // Stop and restart the verse change timer
-              resetVerseChangeTimer();
-      
-              // Update the audio source for the current verse
-              updateAudioSource(verseReference);
-          } else {
-              console.error('No verse reference found to update reciter.');
-              alert('Please select a verse first before changing the reciter.');
-          }
+        // Per-ayah reciter. The list holds Quran.com recitation ids, which is what
+        // getAudioUrl() plays. (It used to hold AlQuran Cloud identifiers, so the
+        // choice never reached the player, and it called two functions that didn't
+        // exist, which also broke the next page load.)
+        function changeReciter(recitationId) {
+          const parsed = parseInt(recitationId, 10);
+          if (!Number.isFinite(parsed)) return;
+          RECITATION_ID = parsed;
+          localStorage.setItem('selectedQdcRecitationId', String(parsed));
+          localStorage.removeItem('selectedReciter'); // old AlQuran Cloud key
+          showToast(AUDIO_MODE === 'chapter'
+            ? 'Reciter saved. It plays in Per-Ayah mode.'
+            : 'Reciter changed');
+          if (AUDIO_MODE !== 'chapter') updateAudioSource();
       }
       
       
@@ -10743,11 +10906,28 @@ function changeVolume(volume) {
 
         let bookmarkedVerses = []; // Array to store bookmarked verses
 
+        // Auto change pauses while the bookmark form is open, and only comes
+        // back if it was running before (it used to switch itself on).
+        let bookmarkPausedTimer = false;
         function bookmarkCurrentVerse() {
+          const ref = document.getElementById('verse-container').dataset.verseReference;
+          const existing = bookmarkedVerses.find(v => v.verseReference === ref);
+          const categorySelect = document.getElementById('categorySelect');
+          const noteInput = document.getElementById('noteInput');
+          // Editing an existing bookmark starts from its saved category and note
+          if (existing) {
+            ensureCategoryOption(existing.category);
+            categorySelect.value = existing.category || '';
+            noteInput.value = existing.note || '';
+          } else {
+            categorySelect.value = '';
+            noteInput.value = '';
+          }
           // Open the modal
           document.getElementById('bookmarkModal').style.display = 'block';
         
           // Stop the verse change timer
+          bookmarkPausedTimer = !!verseChangeTimer;
           stopVerseChangeTimer();
         }
         
@@ -10755,7 +10935,8 @@ function changeVolume(volume) {
           document.getElementById('bookmarkModal').style.display = 'none';
         
           // Resume the verse change timer
-          startVerseChangeTimer();
+          if (bookmarkPausedTimer) startVerseChangeTimer();
+          bookmarkPausedTimer = false;
         }
         
 
@@ -10774,9 +10955,52 @@ syncBookmarksToAndroid();
 function loadBookmarksFromLocalStorage() {
   const storedBookmarks = localStorage.getItem('bookmarkedVerses');
   if (storedBookmarks) {
-      bookmarkedVerses = JSON.parse(storedBookmarks);
+      try {
+        const parsed = JSON.parse(storedBookmarks);
+        bookmarkedVerses = Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        console.error('Saved bookmarks could not be read:', e);
+        bookmarkedVerses = [];
+      }
+      // Custom categories live only in the bookmarks, so put them back in the form
+      bookmarkedVerses.forEach(v => ensureCategoryOption(v.category));
       updateBookmarkedVersesContainer(); // Update UI when loading
   }
+}
+
+// Bookmarks saved by older versions hold HTML (tajwid tags, animation spans).
+// Parse it without running anything and keep only the text.
+function bookmarkPlainText(value) {
+  const str = String(value == null ? '' : value);
+  if (!/[<&]/.test(str)) return str;
+  try {
+    return (new DOMParser().parseFromString(str, 'text/html').body.textContent || '').trim();
+  } catch (_) {
+    return str.replace(/<[^>]*>/g, '');
+  }
+}
+
+function escapeBookmarkHTML(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, c => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function ensureCategoryOption(category) {
+  const select = document.getElementById('categorySelect');
+  if (!select || !category) return;
+  if (Array.from(select.options).some(o => o.value === category)) return;
+  const opt = document.createElement('option');
+  opt.value = category;
+  opt.textContent = category.charAt(0).toUpperCase() + category.slice(1);
+  select.appendChild(opt);
+}
+
+function removeBookmark(verseReference) {
+  bookmarkedVerses = bookmarkedVerses.filter(v => v.verseReference !== verseReference);
+  saveBookmarksToLocalStorage();
+  updateBookmarkedVersesContainer();
+  filterBookmarks();
+  showToast('Bookmark removed');
 }
 
 function updateBookmarkedVersesContainer() {
@@ -10787,25 +11011,36 @@ function updateBookmarkedVersesContainer() {
   const uniqueCategories = new Set();
 
   bookmarkedVerses.forEach(verse => {
-    uniqueCategories.add(verse.category);
+    if (verse.category) uniqueCategories.add(verse.category);
+    const verseText = bookmarkPlainText(verse.verseText);
+    const translationText = bookmarkPlainText(verse.translationText);
 
     const verseElement = document.createElement('div');
     verseElement.className = 'bookmarkedVerse';
+    verseElement.dataset.category = verse.category || '';
+    verseElement.dataset.ref = verse.verseReference || '';
     verseElement.innerHTML = `
-      <strong>${verse.verseText}</strong><br>
-      ${verse.translationText}<br>
-      <em>Category: ${verse.category}</em><br>
-      <p>Note: ${verse.note}</p>
-      <small>Date Added: ${verse.dateAdded}</small>
+      <strong lang="ar" dir="rtl">${escapeBookmarkHTML(verseText)}</strong><br>
+      ${escapeBookmarkHTML(translationText)}<br>
+      <em>${verse.verseReference ? `${escapeBookmarkHTML(verse.verseReference)} · ` : ''}Category: ${escapeBookmarkHTML(verse.category)}</em><br>
+      ${verse.note ? `<p>Note: ${escapeBookmarkHTML(verse.note)}</p>` : ''}
+      <small>Date Added: ${escapeBookmarkHTML(verse.dateAdded)}</small>
+      <button type="button" class="bookmark-remove" aria-label="Remove bookmark ${escapeBookmarkHTML(verse.verseReference)}">Remove</button>
     `;
+    verseElement.querySelector('.bookmark-remove').addEventListener('click', (e) => {
+      e.stopPropagation();
+      removeBookmark(verse.verseReference);
+    });
     verseElement.addEventListener('click', () => {
+      hideBookmarksPopup();
       displayBookmarkedVerse(verse.verseReference);
     });
     container.appendChild(verseElement);
   });
 
-  // Update category filter dropdown
+  // Update category filter dropdown (keeping the current choice)
   const categoryFilter = document.getElementById('bookmarkCategoryFilter');
+  const chosen = categoryFilter.value;
   categoryFilter.innerHTML = '<option value="">All Categories</option>';
   uniqueCategories.forEach(cat => {
     const opt = document.createElement('option');
@@ -10813,6 +11048,7 @@ function updateBookmarkedVersesContainer() {
     opt.textContent = cat.charAt(0).toUpperCase() + cat.slice(1);
     categoryFilter.appendChild(opt);
   });
+  if (chosen && uniqueCategories.has(chosen)) categoryFilter.value = chosen;
 }
 
 
@@ -10826,6 +11062,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 function showBookmarksPopup() {
     updateBookmarkedVersesContainer();
+    filterBookmarks();
     const popup = document.getElementById('bookmarksPopup');
     popup.style.display = 'block';
 }
@@ -10848,23 +11085,8 @@ function clearBookmarks() {
 }
 
 
-// Add an event listener to the clear bookmarks button
-document.getElementById('clearBookmarksButton').addEventListener('click', confirmClearBookmarks);
-function displayNewVerse(verse, translation) {
-    var verseContent = document.getElementById("verse-content");
-
-    // Add fade-in animation class
-    verseContent.classList.add("fade-in");
-
-    // Update verse content
-    document.getElementById("verse").innerText = verse;
-    document.getElementById("translation").innerText = translation;
-
-    // Remove fade-in animation class after animation completes
-    setTimeout(function() {
-        verseContent.classList.remove("fade-in");
-    }, 500); // Adjust timing to match animation duration
-}
+// (The clear button calls confirmClearBookmarks() from its onclick; a second
+// listener here made it ask twice.)
 
 function handleErrors(error, message) {
     console.error(`${message} ${error}`);
@@ -10875,9 +11097,6 @@ function isSurahAyahFormat(query) {
     return /^\d+:\d+$/.test(query);
 }
 
-function isNumeric(value) {
-    return /^-?\d+$/.test(value);
-}
 
 async function getVerseDataBySurahAyah(surahNumber, ayahNumber) {
   const response = await axios.get(`${API_BASE_URL}/${surahNumber}:${ayahNumber}/${EDITIONS}`);
@@ -10891,19 +11110,6 @@ async function getTranslationDataBySurahAyah(surahNumber, ayahNumber) {
 }
 
 
-async function nextPage() {
-  if (currentPage < totalPages) {
-    currentPage++;
-    await fetchVerseByKeyword(currentQuery, /[\u0600-\u06FF]/.test(currentQuery), currentPage, document.getElementById('surahSelect').value);
-  }
-}
-
-async function previousPage() {
-  if (currentPage > 1) {
-    currentPage--;
-    await fetchVerseByKeyword(currentQuery, /[\u0600-\u06FF]/.test(currentQuery), currentPage, document.getElementById('surahSelect').value);
-  }
-}
 
 
 async function displayVerseByNumber(verseNumber) {
@@ -10911,16 +11117,18 @@ async function displayVerseByNumber(verseNumber) {
       const verseData = await getVerseData(verseNumber);
       const translationData = await getTranslationData(verseNumber);
 
+      // (updateVerseUI sets the "surah:ayah" reference; overwriting it with the
+      // overall number here broke audio, tafsir, bookmarks and shared links
+      // for every verse opened from search results.)
       updateVerseUI(verseData, translationData);
-      setVerseReference(verseData.number);
       // ← Make sure sequential playback knows where we are
       currentVerseNumber = verseData.number;
+      verseHistory.push(verseData.number);
+      currentHistoryIndex = verseHistory.length - 1;
 
-      // Reset audio and timers
-      if (currentAudioPlayer) {
-          currentAudioPlayer.pause();
-      }
-      clearInterval(verseChangeTimer);
+      // updateVerseUI already stopped the old recitation; the auto-change
+      // timer follows the "Keep verse timer after search jump" setting
+      applyJumpTimerPreference();
 
       // Scroll to the top of the page
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -10949,12 +11157,20 @@ function changeTafsir() {
 
 
 
+let tafsirRequestId = 0;
+// Remembered between opening and closing the panel (it was a local variable,
+// so audio paused for the tafsir never resumed), and the same for auto change.
+let tafsirPausedAudio = false;
+let tafsirPausedTimer = false;
+
 async function fetchTafsir(verseRef, tafsirId = null) {
   const arabicEl  = document.getElementById('tafsir-text-arabic');
   const englishEl = document.getElementById('tafsir-text-english');
   const scholarEl = document.getElementById('tafsir-scholar');
 
   const id = tafsirId || document.getElementById('tafsirSelect').value || 'ar.muyassar';
+  // Only the newest request may fill the panel (fast verse changes / tafsir switches)
+  const myRequest = ++tafsirRequestId;
 
   arabicEl.innerText = 'Loading…';
   englishEl.innerText = '';
@@ -10962,6 +11178,7 @@ async function fetchTafsir(verseRef, tafsirId = null) {
 
   try {
     const response = await axios.get(`https://api.alquran.cloud/v1/ayah/${verseRef}/${id}`);
+    if (myRequest !== tafsirRequestId) return;
     const tafsirData = response.data.data;
 
     if (tafsirData.edition.language === 'ar') {
@@ -10974,6 +11191,7 @@ async function fetchTafsir(verseRef, tafsirId = null) {
 
     scholarEl.innerText = `– ${tafsirData.edition.name}`;
   } catch (err) {
+    if (myRequest !== tafsirRequestId) return;
     console.error('fetchTafsir error:', err);
     arabicEl.innerText = 'Tafsir not available.';
     englishEl.innerText = '';
@@ -10992,19 +11210,20 @@ function toggleTafsir() {
   const verseContainer  = document.getElementById('verse-container');
   const verseReference  = verseContainer?.dataset?.verseReference;
 
-  let audioWasPlaying = false;
-
   if (tafsirPanel.classList.contains('active')) {
     // Hide Tafsir
     tafsirPanel.classList.remove('active');
     if (tafsirIcon) tafsirIcon.src = 'https://cdn-icons-png.flaticon.com/512/226/226011.png';
     if (tafsirTooltip) tafsirTooltip.innerHTML = 'Show Tafsir';
 
-    startVerseChangeTimer();
+    // Only turn auto change back on if it was on before the panel opened
+    if (tafsirPausedTimer) startVerseChangeTimer();
+    tafsirPausedTimer = false;
 
-    if (audioWasPlaying) {
+    if (tafsirPausedAudio && !isAudioPlaying) {
       toggleAudio(); // Resume audio
     }
+    tafsirPausedAudio = false;
 
     if (fetchVerseBtn) fetchVerseBtn.disabled = false;
 
@@ -11014,10 +11233,12 @@ function toggleTafsir() {
     if (tafsirIcon) tafsirIcon.src = 'https://static.thenounproject.com/png/2258479-200.png';
     if (tafsirTooltip) tafsirTooltip.innerHTML = 'Hide Tafsir';
 
+    tafsirPausedTimer = !!verseChangeTimer;
     stopVerseChangeTimer();
 
+    tafsirPausedAudio = false;
     if (isAudioPlaying) {
-      audioWasPlaying = true;
+      tafsirPausedAudio = true;
       toggleAudio(); // Pause audio
     }
 
@@ -11037,50 +11258,57 @@ function toggleTafsir() {
 }
 
 
-const languageMap = {
-  ar: 'Arabic',
-  en: 'English',
-  ur: 'Urdu',
-  fr: 'French',
-  ru: 'Russian',
-  id: 'Indonesian',
-  bn: 'Bengali',
-  tr: 'Turkish',
-  fa: 'Farsi',
-  // Add more as needed
-};
 
+// Per-ayah reciters come from Quran.com, the same API that serves the audio
+// (getAudioUrl), so every option is an ID that by_ayah actually accepts.
+const FALLBACK_RECITATIONS = [
+  { id: 7,  name: 'Mishari Rashid al-Afasy' },
+  { id: 2,  name: 'AbdulBaset AbdulSamad (Murattal)' },
+  { id: 1,  name: 'AbdulBaset AbdulSamad (Mujawwad)' },
+  { id: 3,  name: 'Abdur-Rahman as-Sudais' },
+  { id: 4,  name: 'Abu Bakr al-Shatri' },
+  { id: 5,  name: 'Hani ar-Rifai' },
+  { id: 6,  name: 'Mahmoud Khalil Al-Husary' },
+  { id: 12, name: 'Mahmoud Khalil Al-Husary (Muallim)' },
+  { id: 9,  name: 'Mohamed Siddiq al-Minshawi (Murattal)' },
+  { id: 8,  name: 'Mohamed Siddiq al-Minshawi (Mujawwad)' },
+  { id: 10, name: "Sa'ud ash-Shuraym" },
+  { id: 11, name: 'Mohamed al-Tablawi' },
+];
+
+// Per-ayah reciters from Quran.com (same API the player uses), so every
+// option is an id that /recitations/{id}/by_ayah understands.
 async function fetchReciters() {
+  const reciterDropdown = document.getElementById('reciterDropdown');
+  if (!reciterDropdown) return;
+  let list = FALLBACK_RECITATIONS;
   try {
-      // Fetch all reciters data from the API
-      const response = await axios.get('https://api.alquran.cloud/v1/edition?format=audio&type=versebyverse');
-      const reciters = response.data.data;
-
-      // Get the dropdown element
-      const reciterDropdown = document.getElementById('reciterDropdown');
-      reciterDropdown.innerHTML = ''; // Clear existing options
-
-      // Populate the dropdown with all reciters
-      reciters.forEach(reciter => {
-          const option = document.createElement('option');
-          option.value = reciter.identifier; // Use identifier for audio source
-
-          // Get the full language name using the languageMap
-          const languageName = languageMap[reciter.language] || reciter.language.toUpperCase();
-
-          // Display reciter name in English and their full language name
-          option.textContent = `${reciter.englishName || reciter.name} (${languageName})`;
-          reciterDropdown.appendChild(option);
+    const response = await axios.get('https://api.quran.com/api/v4/resources/recitations?language=en');
+    const fromApi = (response?.data?.recitations || [])
+      .filter(r => r && Number.isFinite(Number(r.id)))
+      .map(r => {
+        const name = r.reciter_name || (r.translated_name && r.translated_name.name) || `Reciter ${r.id}`;
+        const style = r.style && !name.includes(r.style) ? ` (${r.style})` : '';
+        return { id: Number(r.id), name: name + style };
       });
-
-      // Set default reciter if saved in localStorage
-      const savedReciter = localStorage.getItem('selectedReciter');
-      if (savedReciter) {
-          reciterDropdown.value = savedReciter;
-      }
+    if (fromApi.length) list = fromApi;
   } catch (error) {
-      console.error('Error fetching reciters:', error);
+    console.error('Error fetching reciters:', error);
   }
+
+  reciterDropdown.innerHTML = '';
+  list.forEach(r => {
+    const option = document.createElement('option');
+    option.value = String(r.id);
+    option.textContent = r.name;
+    reciterDropdown.appendChild(option);
+  });
+
+  // Show the reciter that's actually in use; if a saved ID no longer exists, go back to Alafasy
+  if (!list.some(r => r.id === RECITATION_ID)) {
+    RECITATION_ID = list.some(r => r.id === 7) ? 7 : list[0].id;
+  }
+  reciterDropdown.value = String(RECITATION_ID);
 }
 
 // Call this function on page load to populate the dropdown
@@ -11121,6 +11349,50 @@ function populateChapterReciters() {
   });
   // set selection
   sel.value = String(CHAPTER_RECITATION_ID);
+  checkChapterRecitersAgainstApi(list);
+}
+
+// The IDs above can't be checked offline. Compare them with Quran.com's own
+// list once: fix names that don't match, drop IDs it doesn't have, and move
+// off a saved/default ID that doesn't exist (the old default could be wrong).
+async function checkChapterRecitersAgainstApi(curated) {
+  const sel = document.getElementById('chapterReciterDropdown');
+  if (!sel) return;
+  let apiList;
+  try {
+    const resp = await axios.get('https://api.quran.com/api/v4/resources/chapter_reciters?language=en');
+    apiList = (resp?.data?.reciters || []).filter(r => r && Number.isFinite(Number(r.id)));
+  } catch (err) {
+    console.warn('Could not check full-surah reciters:', err);
+    return;
+  }
+  if (!apiList.length) return;
+  const nameOf = r => (r.translated_name && r.translated_name.name) || r.name || r.reciter_name || '';
+  const byId = new Map(apiList.map(r => [Number(r.id), r]));
+
+  const checked = curated
+    .filter(c => byId.has(c.id))
+    .map(c => ({ id: c.id, name: nameOf(byId.get(c.id)) || c.name }));
+  // Keep Yasser Al-Dossary in the list even if his ID differs from ours
+  const yasser = apiList.find(r => /yas+er/i.test(nameOf(r)) && /d[ou]s+ar/i.test(nameOf(r)));
+  if (yasser && !checked.some(c => c.id === Number(yasser.id))) {
+    checked.unshift({ id: Number(yasser.id), name: nameOf(yasser) });
+  }
+  if (!checked.length) return;
+
+  sel.innerHTML = '';
+  checked.forEach(r => {
+    const opt = document.createElement('option');
+    opt.value = String(r.id);
+    opt.textContent = r.name;
+    sel.appendChild(opt);
+  });
+  const hasSavedChoice = !!localStorage.getItem('chapterRecitationId');
+  if (!checked.some(c => c.id === CHAPTER_RECITATION_ID) || (!hasSavedChoice && yasser)) {
+    CHAPTER_RECITATION_ID = yasser ? Number(yasser.id) : checked[0].id;
+    localStorage.setItem('chapterRecitationId', String(CHAPTER_RECITATION_ID));
+  }
+  sel.value = String(CHAPTER_RECITATION_ID);
 }
 
 function changeAudioMode(mode) {
@@ -11130,10 +11402,14 @@ function changeAudioMode(mode) {
   const reciterSel  = document.getElementById('reciterDropdown');
   if (AUDIO_MODE === 'chapter') {
     chapterSel.disabled = false;
+    // Full-surah mode doesn't auto-switch verses (see startVerseChangeTimer)
+    stopVerseChangeTimer();
   } else {
     chapterSel.disabled = true;
   }
   showToast(`Audio mode: ${AUDIO_MODE === 'chapter' ? 'Full Surah' : 'Per-Ayah'}`);
+  // A playing recitation switches to the new mode right away
+  updateAudioSource();
 }
 
 function changeChapterReciter(id) {
@@ -11141,22 +11417,21 @@ function changeChapterReciter(id) {
   if (!Number.isFinite(parsed)) return;
   CHAPTER_RECITATION_ID = parsed;
   localStorage.setItem('chapterRecitationId', String(parsed));
-  // If currently playing in chapter mode, swap source
-  if (AUDIO_MODE === 'chapter' && currentAudioPlayer) {
-    const key = document.getElementById('verse-container')?.dataset?.verseReference;
-    updateAudioSource(key || null);
-    showToast('Full Surah reciter changed');
+  showToast('Full Surah reciter changed');
+  // If a surah is playing, restart it with the new reciter
+  // (this called updateAudioSource, which doesn't exist, and threw)
+  if (AUDIO_MODE === 'chapter' && currentAudioPlayer && !currentAudioPlayer.paused) {
+    playAudio();
   }
 }
-
-// Call this function on page load to populate the dropdown
-fetchReciters();
 
 
 
   async function displayBookmarkedVerse(verseReference) {
     try {
       stopVerseChangeTimer();
+      // Keep listening if a recitation was playing when the bookmark was opened
+      const wasPlaying = isAudioPlaying;
   
       const verseData = await getVerseData(verseReference);
       const translationData = await getTranslationData(verseReference);
@@ -11166,14 +11441,16 @@ fetchReciters();
   
       // Update currentVerseNumber
       currentVerseNumber = verseData.number;
+      verseHistory.push(verseData.number);
+      currentHistoryIndex = verseHistory.length - 1;
   
       // If sequential playback is enabled, start the timer
       if (isSequentialPlayback) {
         startVerseChangeTimer();
       }
   
-      // If audio is enabled, play the audio
-      if (isAudioEnabled) {
+      // (It used to start audio whenever any recitation had ever been played)
+      if (wasPlaying && !isAudioPlaying) {
         playAudio();
       }
     } catch (error) {
@@ -11190,6 +11467,7 @@ fetchReciters();
     }
     syncAutoChangeState();
   }
+
   
 let isLooping = false;
 let autoChangeWasOnBeforeLoop = false;
@@ -11207,14 +11485,14 @@ function toggleLoop() {
   isLooping = !isLooping;
 
   if (isLooping) {
-      loopIcon.src = 'https://cdn-icons-png.flaticon.com/512/66/66758.png'; // Loop On icon
+      loopIcon.src = 'icons/repeat-on.svg'; // Loop On icon
       loopIcon.alt = 'Loop On';
 
       // Pause automatic verse changes while looping, and remember if they were on
       autoChangeWasOnBeforeLoop = !!verseChangeTimer;
       stopVerseChangeTimer();
   } else {
-      loopIcon.src = 'https://cdn-icons-png.flaticon.com/512/4700/4700580.png'; // Loop Off icon
+      loopIcon.src = 'icons/repeat.svg'; // Loop Off icon
       loopIcon.alt = 'Loop Off';
 
       // Only resume automatic changes if they were on before looping
@@ -11231,6 +11509,7 @@ function changePlaybackSpeed(speed) {
   speedValueDisplay.innerText = `${speed}x`; // Update the displayed speed value
 
   currentPlaybackRate = parseFloat(speed) || 1; // remembered for the next verse
+  localStorage.setItem('playbackSpeed', String(currentPlaybackRate));
   if (currentAudioPlayer) {
       currentAudioPlayer.playbackRate = currentPlaybackRate;
   }
@@ -11258,53 +11537,12 @@ function formatTime(seconds) {
 }
 
 
-if (currentAudioPlayer) {
-  // Update total duration when metadata is loaded
-  currentAudioPlayer.addEventListener('loadedmetadata', () => {
-    const totalTimeDisplay = document.getElementById('totalTime');
-    totalTimeDisplay.textContent = formatTime(currentAudioPlayer.duration);
-  });
-
-  // Update progress bar and current time during playback
-  currentAudioPlayer.addEventListener('timeupdate', updateProgressSlider);
-}
-
-
-
-// When audio is loaded, set the total time
-currentAudioPlayer.addEventListener('loadedmetadata', () => {
-  const totalTimeDisplay = document.getElementById('totalTime');
-  totalTimeDisplay.innerText = formatTime(currentAudioPlayer.duration); // Display the total duration of the audio
-});
-
-// Update progress bar as audio plays
-currentAudioPlayer.addEventListener('timeupdate', updateProgressSlider);
-
 // Allow user to seek to a specific time
 const progressSlider = document.getElementById('progressSlider');
 progressSlider.addEventListener('input', (event) => {
   const seekTime = event.target.value;
   currentAudioPlayer.currentTime = seekTime;
 });
-
-// Helper function to format time in MM:SS
-function formatTime(seconds) {
-  const minutes = Math.floor(seconds / 60);
-  const secs = Math.floor(seconds % 60);
-  return `${minutes}:${secs < 10 ? '0' : ''}${secs}`; // Leading zero for seconds
-}
-
-
-// Event listener for time update
-if (currentAudioPlayer) {
-  currentAudioPlayer.addEventListener('timeupdate', updateProgressSlider); // Update progress as audio plays
-}
-
-
-// Add event listener to update progress as audio plays
-if (currentAudioPlayer) {
-  currentAudioPlayer.addEventListener('timeupdate', updateProgressSlider); // Update progress in real-time
-}
 function showToast(message) {
   const toast = document.getElementById('toast');
   // Clear any existing timeouts
@@ -11345,22 +11583,25 @@ function confirmClearBookmarks() {
   }
 }
 
-function toggleHighContrast() {
-  document.body.classList.toggle('high-contrast');
-}
 
 
 
 function saveBookmark() {
   const category = document.getElementById('categorySelect').value;
-  const note = document.getElementById('noteInput').value;
+  const note = document.getElementById('noteInput').value.trim();
   const verseReference = document.getElementById('verse-container').dataset.verseReference;
-  const verseText = document.getElementById('verse').innerHTML;
-  const translationText = document.getElementById('translation').innerHTML;
+  if (!verseReference) {
+    showToast('No verse to bookmark yet');
+    return;
+  }
+  // Store plain text: innerHTML could hold tajwid tags or the reveal-animation spans
+  const verseText = lastPlainVerseText || document.getElementById('verse').textContent.trim();
+  const translationText = document.getElementById('translation').textContent.trim();
 
   const dateAdded = new Date().toLocaleString(); // e.g., "4/13/2025, 11:27:00 AM"
 
-  if (!isVerseBookmarked(verseReference)) {
+  const existing = bookmarkedVerses.find(v => v.verseReference === verseReference);
+  if (!existing) {
     bookmarkedVerses.push({
       verseReference,
       verseText,
@@ -11369,77 +11610,21 @@ function saveBookmark() {
       note,
       dateAdded
     });
-
-    saveBookmarksToLocalStorage();
     showToast('Verse bookmarked successfully!');
   } else {
-    showToast('Verse is already bookmarked!');
+    // Saving again updates the category and note
+    existing.category = category;
+    existing.note = note;
+    showToast('Bookmark updated');
   }
+  saveBookmarksToLocalStorage();
+  updateBookmarkedVersesContainer();
 
-  // Close the modal
+  // Clear the form for the next bookmark, then close the modal
+  document.getElementById('noteInput').value = '';
   closeBookmarkModal();
 }
 
-async function showSuggestions(query) {
-  if (query.length < 2) {
-    // Hide suggestions if query is too short
-    document.getElementById('suggestionsList').style.display = 'none';
-    return;
-  }
-
-  // Fetch suggestions from the API or a local data source
-  const suggestions = await fetchSuggestions(query);
-
-  // Display suggestions
-  const suggestionsList = document.getElementById('suggestionsList');
-  suggestionsList.innerHTML = '';
-  suggestions.forEach((suggestion) => {
-    const listItem = document.createElement('li');
-    listItem.textContent = suggestion;
-    listItem.addEventListener('click', () => {
-      document.getElementById('searchInput').value = suggestion;
-      suggestionsList.style.display = 'none';
-      performSearch();
-    });
-    suggestionsList.appendChild(listItem);
-  });
-  suggestionsList.style.display = 'block';
-}
-async function fetchSuggestions(query) {
-  // For demonstration, we'll use a static list or simulate an API call
-  const allKeywords = ['Mercy', 'Patience', 'Peace', 'Justice', 'Faith'];
-  return allKeywords.filter((keyword) =>
-    keyword.toLowerCase().includes(query.toLowerCase())
-  );
-}
-
-
-
-
-let englishTranslationData = [];
-
-async function fetchEnglishTranslationData() {
-    try {
-        const response = await axios.get('https://api.alquran.cloud/v1/quran/en.sahih');
-        const surahs = response.data.data.surahs;
-        surahs.forEach(surah => {
-            surah.ayahs.forEach(ayah => {
-                englishTranslationData.push({
-                    number: ayah.number,
-                    surahNumber: surah.number,
-                    surahName: surah.englishName,
-                    surahEnglishNameTranslation: surah.englishNameTranslation,
-                    ayahNumber: ayah.numberInSurah,
-                    text: ayah.text
-                });
-            });
-        });
-        document.getElementById('dataLoadingOverlay').style.display = 'none';
-        console.log('English translation data loaded.');
-    } catch (error) {
-        console.error('Error fetching English translation data:', error);
-    }
-}
 
 function toggleTranslation() {
   const translationElement = document.getElementById('translation');
@@ -11463,75 +11648,24 @@ function toggleTranslation() {
 
 
 
-const moodVerseMapping = {
-  stressed: [2, 286, 94, 6, 65, 2, 45], // Surah Al-Baqarah, Al-Inshirah, At-Talaq
-  happy: [14, 7, 93, 11, 55, 13], // Surah Ibrahim, Surah Duha, Ar-Rahman
-  sad: [12, 86, 94, 5, 2, 153], // Surah Yusuf, Surah Ash-Sharh, Al-Baqarah
-  grateful: [14, 7, 2, 152, 76, 11], // Surah Ibrahim, Al-Baqarah, Al-Insan
-  fearful: [8, 33, 13, 28, 2, 286], // Surah Al-Anfal, Ar-Ra'd, Al-Baqarah
-  angry: [3, 134, 42, 37, 16, 126], // Surah Al-Imran, Ash-Shura, An-Nahl
-  hopeful: [94, 6, 29, 69, 19, 96], // Surah Ash-Sharh, Al-Ankabut, Maryam
-  anxious: [13, 28, 2, 45, 9, 51], // Surah Ar-Ra'd, Al-Baqarah, At-Tawbah
-  lonely: [2, 257, 50, 16], // Surah Al-Baqarah, Surah Qaf
-  seeking_forgiveness: [39, 53, 3, 135, 15, 49], // Surah Az-Zumar, Al-Imran, Al-Hijr
-  tired: [94, 5, 25, 63], // Surah Ash-Sharh, Surah Al-Furqan
-  yearning_for_guidance: [29, 69, 2, 2], // Surah Al-Ankabut, Al-Baqarah
-  uncertain: [2, 216, 17, 81], // Surah Al-Baqarah, Surah Al-Isra
-};
-
-
-async function fetchVerseByMood(mood) {
-  if (!mood || !moodVerseMapping[mood]) {
-    alert('Please select a valid mood.');
-    return;
-  }
-
-  // Get a random verse number from the mood's verse list
-  const verses = moodVerseMapping[mood];
-  const randomIndex = Math.floor(Math.random() * verses.length);
-  const verseNumber = verses[randomIndex];
-
-  // Fetch and display the verse
-  try {
-    const verseData = await getVerseData(verseNumber);
-    const translationData = await getTranslationData(verseNumber);
-    updateVerseUI(verseData, translationData);
-    setVerseReference(verseData.number);
-    
-    // Stop automatic verse changes
-    stopVerseChangeTimer();
-  } catch (error) {
-    handleErrors(error, 'Error fetching verse by mood:');
-  }
-}
-let userWallpapers = [...predefinedWallpapers];
-let wallpaperChangeInterval = null;
+// The rotation timer lives on window.wallpaperChangeInterval and the URL list on
+// window.userWallpapers (filled on DOMContentLoaded). There used to be a second,
+// script-level `let` of each name here; it shadowed the window copy, so code that
+// cleared "the" interval was clearing a variable that was always null.
+window.wallpaperChangeInterval = window.wallpaperChangeInterval || null;
 let rotationIndex = 0;
 let isRotating = false;
 
-// Function to populate the predefined wallpaper select dropdown
-function populatePredefinedWallpapers() {
-  const predefinedSelect = document.getElementById('predefinedWallpapers');
-  predefinedSelect.innerHTML = ''; // Clear existing options
 
-  // Add predefined wallpapers to the dropdown
-  predefinedWallpapers.forEach((wallpaper, index) => {
-    const option = document.createElement('option');
-    option.value = wallpaper;
-    option.text = `Predefined Wallpaper ${index + 1}`;
-    predefinedSelect.appendChild(option);
-  });
-
-  // Add user uploaded wallpapers to the dropdown
-  userWallpapers.forEach((wallpaper, index) => {
-    const option = document.createElement('option');
-    option.value = wallpaper;
-    option.text = `Uploaded Wallpaper ${index + 1}`;
-    predefinedSelect.appendChild(option);
-  });
+// Puts an image on the page background (no toast; rotation uses this too)
+function applyWallpaper(wallpaperUrl) {
+  if (!wallpaperUrl) return;
+  document.body.style.backgroundImage = `url('${wallpaperUrl}')`;
+  document.body.style.backgroundSize = 'cover';
+  document.body.style.backgroundPosition = 'center';
 }
 
-// Function to set a predefined wallpaper
+// Function to set a predefined wallpaper (the user picked one)
 function setPredefinedWallpaper(wallpaperUrl) {
   if (!wallpaperUrl) {
     console.error("Wallpaper URL is not valid.");
@@ -11539,17 +11673,22 @@ function setPredefinedWallpaper(wallpaperUrl) {
   }
 
   // Set the new wallpaper
-  document.body.style.backgroundImage = `url('${wallpaperUrl}')`;
-  document.body.style.backgroundSize = 'cover';
-  document.body.style.backgroundPosition = 'center';
+  applyWallpaper(wallpaperUrl);
+  localStorage.setItem('selectedWallpaper', wallpaperUrl.startsWith('data:') ? 'custom' : wallpaperUrl);
 
-  // Stop wallpaper rotation if active
-  if (wallpaperChangeInterval) {
-    clearInterval(wallpaperChangeInterval);
+  // Picking one wallpaper ends rotation. (This cleared a different variable
+  // than the one rotation uses, so rotation kept going.)
+  if (window.wallpaperChangeInterval) {
+    clearInterval(window.wallpaperChangeInterval);
+    window.wallpaperChangeInterval = null;
+    isRotating = false;
   }
-    showToast('wallpaper changed');
-
-  console.log(`Wallpaper set to: ${wallpaperUrl}`);
+  const modeSelect = document.getElementById('modeSelect');
+  if (modeSelect && modeSelect.value === 'rotation') {
+    modeSelect.value = 'static';
+    localStorage.setItem('wallpaperMode', 'static');
+  }
+  showToast('Wallpaper changed');
 }
 
 
@@ -11567,7 +11706,7 @@ function changeWallpaperMode(mode) {
 
   // Always apply whichever wallpaper is selected
   const url = document.getElementById('predefinedWallpapers').value;
-  document.body.style.backgroundImage = `url('${url}')`;
+  applyWallpaper(url);
 
   // For static, explicitly clear any leftover interval
   if (mode === 'static') {
@@ -11577,10 +11716,8 @@ function changeWallpaperMode(mode) {
     }
   }
 }
-// Automatically change wallpaper when modeSelect changes
-document.getElementById('modeSelect').addEventListener('change', function() {
-  changeWallpaperMode(this.value);
-});
+// (modeSelect already calls changeWallpaperMode from its onchange; a second
+// listener here ran it twice per change)
 
 function addUploadedWallpaperToDropdown(wallpaperUrl) {
   const dropdown = document.getElementById('predefinedWallpapers');
@@ -11614,13 +11751,10 @@ function startWallpaperRotation() {
     isRotating = false;
   }
 
-  // re‑read the dropdown options
+  // re‑read the dropdown options (includes uploaded wallpapers, which the
+  // old window.userWallpapers copy never did)
   const sel = document.getElementById('predefinedWallpapers');
-  const defaults = Array.from(sel.options).map(o => o.value);
-
-  const wallpapers = (window.userWallpapers && window.userWallpapers.length)
-    ? window.userWallpapers
-    : defaults;
+  const wallpapers = Array.from(sel.options).map(o => o.value).filter(Boolean);
 
   if (!wallpapers.length) {
     console.error('No wallpapers available to rotate.');
@@ -11628,10 +11762,12 @@ function startWallpaperRotation() {
   }
 
   isRotating = true;
-  rotationIndex = 0;  // reset index so it always starts from first
+  rotationIndex = Math.max(0, wallpapers.indexOf(sel.value)); // carry on from the one showing
   window.wallpaperChangeInterval = setInterval(() => {
     rotationIndex = (rotationIndex + 1) % wallpapers.length;
-    setPredefinedWallpaper(wallpapers[rotationIndex]);
+    // applyWallpaper, not setPredefinedWallpaper: that one stops rotation and
+    // showed a "wallpaper changed" toast every 50 seconds
+    applyWallpaper(wallpapers[rotationIndex]);
   }, 50000);
 }
 
@@ -11662,17 +11798,24 @@ async function populateEditionDropdown() {
     editionSelect.innerHTML = '';
     secondEditionSelect.innerHTML = '<option value="">None</option>';
 
+    // Translations and transliteration only. 'quran' type editions are Arabic
+    // script (quran-tajweed even shows raw [h:1[…] markup), not translations.
     editions.forEach(edition => {
-      if (edition.format === 'text' && (edition.type === 'translation' || edition.type === 'quran')) {
+      if (edition.format === 'text' && (edition.type === 'translation' || edition.type === 'transliteration')) {
         const option = document.createElement('option');
         option.value = edition.identifier;
-        option.text = `${edition.language.toUpperCase()} - ${edition.name}`;
+        option.text = `${edition.language.toUpperCase()} - ${edition.englishName || edition.name}`;
         editionSelect.appendChild(option);
 
         const secondOption = option.cloneNode(true);
         secondEditionSelect.appendChild(secondOption);
       }
     });
+
+    // Show the editions actually in use (the saved value was applied before
+    // these options existed, so the menu showed the first edition instead)
+    editionSelect.value = TRANSLATION_EDITIONS;
+    secondEditionSelect.value = SECOND_TRANSLATION_EDITIONS || '';
   } catch (error) {
     console.error('Error fetching editions:', error);
   }
@@ -11686,8 +11829,20 @@ function changeEdition(editionIdentifier) {
   const verseContainer = document.getElementById('verse-container');
   const currentOverallVerseNumber = verseContainer.dataset.overallVerseNumber;
 
+  // Only the translation text changes; re-running fetchVerse() could hit the
+  // "please wait" spam cooldown and counted the same verse as read again
   if (currentOverallVerseNumber) {
-    fetchVerse(parseInt(currentOverallVerseNumber));
+    const requestedRef = verseContainer.dataset.verseReference;
+    getTranslationData(parseInt(currentOverallVerseNumber, 10))
+      .then(data => {
+        if (verseContainer.dataset.verseReference === requestedRef && data) {
+          document.getElementById('translation').innerHTML = data.text;
+        }
+      })
+      .catch(err => {
+        console.error('Translation change failed:', err);
+        showToast('Could not load that translation');
+      });
   }
 }
 
@@ -11696,11 +11851,13 @@ document.getElementById('surahSelect').addEventListener('change', function() {
   const selectedSurah = this.value;
   if (selectedSurah === 'all') {
     // Fetch a random verse
-    fetchVerse();
+    fetchVerse(getRandomVerseNumber());
   } else {
     // Fetch the first verse of the selected surah
-    fetchVerseByNumber(`${selectedSurah}:1`);
+    // (this called fetchVerseByNumber, which doesn't exist)
+    displayVerseByKey(`${selectedSurah}:1`);
   }
+  if (typeof closeMenu === 'function') closeMenu();
 });
 const API_URL = 'https://api.quran.com/api/v4/search';
 
@@ -11785,25 +11942,19 @@ function displaySearchResults(results) {
     hideSearchResults();
   }
 }
-// Helper function to highlight search terms
-function highlightSearchTerms(text, searchQuery) {
-  if (!searchQuery) return text;
-  
-  const words = searchQuery.trim().split(/\s+/);
-  let highlightedText = text;
-  
-  words.forEach(word => {
-    const regex = new RegExp(`(${word})`, 'gi');
-    highlightedText = highlightedText.replace(regex, '<span class="highlight">$1</span>');
-  });
-  
-  return highlightedText;
-}
 
 async function displayVerseByKey(verseKey) {
   try {
-    // Split the verseKey (e.g., "2:255") into surah and ayah numbers
-    const [surah, ayah] = verseKey.split(':');
+    // Validate "surah:ayah" (e.g. "2:255") before asking the API
+    const parsed = parseVerseKey(verseKey);
+    if (!parsed) {
+      const s = parseInt(String(verseKey).split(':')[0], 10);
+      showToast(s >= 1 && s <= 114
+        ? `Surah ${s} has ${AYAH_COUNTS[s - 1]} verses.`
+        : 'There are 114 surahs. Try something like 2:255.');
+      return;
+    }
+    const { surah, ayah } = parsed;
 
     // Fetch the verse details from Quran.com API
     const verseData = await getVerseDataBySurahAyah(surah, ayah);
@@ -11813,9 +11964,12 @@ async function displayVerseByKey(verseKey) {
     updateVerseUI(verseData, translationData);
 
     // Set the verse reference so that the page state is updated
-    setVerseReference(`${surah}:${ayah}`);
+    setVerseReference(`${verseData.surah.number}:${verseData.numberInSurah}`);
     // ← Sync our “current index” with the thing we just searched for
     currentVerseNumber = verseData.number;
+    verseHistory.push(verseData.number);
+    currentHistoryIndex = verseHistory.length - 1;
+    applyJumpTimerPreference();
   } catch (error) {
     console.error('Error fetching verse details:', error);
     alert('Error fetching verse details.');
@@ -11832,9 +11986,21 @@ if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
   recognition.interimResults = false; // No interim results
   recognition.maxAlternatives = 1; // Only one alternative
 
-  document.getElementById('voiceSearchButton').addEventListener('click', () => {
-    recognition.start(); // Start recognition
-    console.log('Voice search activated, speak now...');
+  let listening = false;
+  const voiceBtn = document.getElementById('voiceSearchButton');
+  voiceBtn.addEventListener('click', () => {
+    // A second tap stops listening (start() while running throws)
+    if (listening) { recognition.stop(); return; }
+    try {
+      recognition.start(); // Start recognition
+      listening = true;
+      voiceBtn.classList.add('is-listening');
+      voiceBtn.setAttribute('aria-pressed', 'true');
+      showToast('Listening… say a few words of the verse in Arabic');
+    } catch (err) {
+      console.error('Voice search could not start:', err);
+      showToast('Voice search could not start');
+    }
   });
 
   recognition.onresult = function(event) {
@@ -11845,16 +12011,34 @@ if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
   };
 
   recognition.onend = function() {
-    showToast('Voice search completed');
+    listening = false;
+    voiceBtn.classList.remove('is-listening');
+    voiceBtn.setAttribute('aria-pressed', 'false');
   };
 
   recognition.onerror = function(event) {
-    showToast('Voice search error: ' + event.error);
+    const messages = {
+      'no-speech': 'No speech heard. Try again.',
+      'not-allowed': 'Microphone access is blocked for this site.',
+      'service-not-allowed': 'Microphone access is blocked for this site.',
+      'audio-capture': 'No microphone found.',
+      'network': 'Voice search needs an internet connection.',
+      'aborted': ''
+    };
+    const msg = event.error in messages ? messages[event.error] : 'Voice search error: ' + event.error;
+    if (msg) showToast(msg);
   };
+} else {
+  // Firefox and some others have no speech recognition: say so instead of doing nothing
+  const voiceBtn = document.getElementById('voiceSearchButton');
+  if (voiceBtn) voiceBtn.addEventListener('click', () => {
+    showToast("Voice search isn't supported in this browser. Try Chrome or Safari.");
+  });
 }
 
 function changeSecondEdition(editionIdentifier) {
   SECOND_TRANSLATION_EDITIONS = editionIdentifier;
+  localStorage.setItem('secondEdition', editionIdentifier || '');
 
   const verseContainer = document.getElementById('verse-container');
   const currentOverallVerseNumber = verseContainer.dataset.overallVerseNumber;
@@ -11864,9 +12048,9 @@ function changeSecondEdition(editionIdentifier) {
     // Convert it to an integer
     const verseNum = parseInt(currentOverallVerseNumber, 10);
 
-    // Ensure we have a valid number before calling fetchVerse
+    // Only the second translation needs loading (see refreshSecondTranslation)
     if (!isNaN(verseNum) && verseNum > 0 && verseNum <= 6236) {
-      fetchVerse(verseNum);
+      refreshSecondTranslation(verseNum, verseContainer.dataset.verseReference);
     } else {
       console.error('Invalid overall verse number:', currentOverallVerseNumber);
     }
@@ -11889,12 +12073,26 @@ function updateSecondTranslationUI(text) {
   if (text) {
     secondTranslationElement.style.display = 'block';
     secondTranslationElement.innerHTML = text;
+    // Open/closed together with the main translation (it stayed hidden when
+    // it arrived after the main one was already open)
+    const main = document.getElementById('translation');
+    secondTranslationElement.classList.toggle('show', !!(main && main.classList.contains('show')));
   } else {
     secondTranslationElement.style.display = 'none';
     secondTranslationElement.innerHTML = '';
   }
 }
 
+
+// After jumping to a verse (search, surah list): keep the auto-change timer
+// with a fresh full interval, or stop it, per the "Keep verse timer after
+// search jump" switch. Nothing changes if the timer wasn't running.
+function applyJumpTimerPreference() {
+  if (!verseChangeTimer) return;
+  const keep = (typeof window.shouldKeepTimerOnSearch === 'function') ? window.shouldKeepTimerOnSearch() : true;
+  if (keep) startVerseChangeTimer();
+  else stopVerseChangeTimer();
+}
 
 function handleVerseSelection(verseKey) {
   // Parse the verse key (e.g., "2:255") into surah and ayah numbers
@@ -11911,8 +12109,10 @@ function handleVerseSelection(verseKey) {
 }
 
 function toggleSequentialPlayback() {
-  // Toggle the sequential playback state
-  isSequentialPlayback = !isSequentialPlayback;
+  // Follow the checkbox (it is also restored from localStorage on load)
+  const seqBox = document.getElementById('sequentialPlayback');
+  isSequentialPlayback = seqBox ? seqBox.checked : !isSequentialPlayback;
+  localStorage.setItem('sequentialPlayback', isSequentialPlayback ? '1' : '0');
 
   // Provide feedback to the user (optional)
   const message = isSequentialPlayback
@@ -11985,44 +12185,14 @@ function addNewCategory() {
     return;
   }
 
-  // Add the new category to the dropdown
-  const newOption = document.createElement('option');
-  newOption.value = newCategory;
-  newOption.textContent = newCategory.charAt(0).toUpperCase() + newCategory.slice(1); // Capitalize first letter
-  categorySelect.appendChild(newOption);
+  // Add the new category to the dropdown and select it
+  ensureCategoryOption(newCategory);
+  categorySelect.value = newCategory;
 
   // Clear the input field and notify the user
   newCategoryInput.value = '';
-  alert('New category added successfully!');
-}
-function seekAudio(seekValue) {
-  if (currentAudioPlayer) {
-    const seekTime = parseFloat(seekValue); // Convert the slider value to a number
-    if (!isNaN(seekTime) && currentAudioPlayer.duration) {
-      // Ensure the seek time is within the audio duration
-      currentAudioPlayer.currentTime = Math.min(seekTime, currentAudioPlayer.duration);
-    }
-  } else {
-    alert("Audio is not currently loaded or playing.");
-  }
-}
-function addUploadedWallpaperToDropdown(wallpaperUrl) {
-  const dropdown = document.getElementById('predefinedWallpapers');
-
-  // Check if the uploaded wallpaper is already in the dropdown
-  const existingOptions = Array.from(dropdown.options).map(option => option.value);
-  if (existingOptions.includes(wallpaperUrl)) {
-    console.log("Uploaded wallpaper is already in the dropdown.");
-    return;
-  }
-
-  // Add the new uploaded wallpaper as an option
-  const newOption = document.createElement('option');
-  newOption.value = wallpaperUrl;
-  newOption.textContent = `Uploaded Wallpaper ${existingOptions.length - 1}`; // Name dynamically
-  dropdown.appendChild(newOption);
-
-  console.log("Uploaded wallpaper added to the dropdown.");
+  document.getElementById('addCategorySection').style.display = 'none';
+  showToast('Category added');
 }
 function hideSearchResults() {
   const container = document.getElementById('searchResultsContainer');
@@ -12041,8 +12211,9 @@ function filterBookmarks() {
   const bookmarkedVerses = document.querySelectorAll('.bookmarkedVerse');
 
   bookmarkedVerses.forEach((verse) => {
-    const matchesSearch = verse.innerText.toLowerCase().includes(searchInput);
-    const matchesCategory = categoryFilter === '' || verse.querySelector('em').innerText.includes(categoryFilter);
+    // textContent: innerText is empty while the popup is hidden
+    const matchesSearch = verse.textContent.toLowerCase().includes(searchInput);
+    const matchesCategory = categoryFilter === '' || verse.dataset.category === categoryFilter;
 
     if (matchesSearch && matchesCategory) {
       verse.style.display = 'block';
@@ -12088,8 +12259,10 @@ async function fetchIslamicDate() {
 
       // Update the calendar display
       document.querySelector('.calendar-short strong').innerText = `${hijriDate}`;
+      // hijri.date is already "DD-MM-YYYY"; use the day number here so it
+      // doesn't read "26-06-1448 Jumada al-akhirah, 1448"
       document.querySelector('.calendar-full .date-row:nth-child(2) strong').innerText = 
-        `${hijriDate} ${hijriMonth}, ${hijriYear}`;
+        `${data.data.hijri.day} ${hijriMonth}, ${hijriYear}`;
       document.querySelector('.calendar-full .date-row:nth-child(4) strong').innerText = 
         `${gregorianDay}, ${gregorianDate}`;
 
@@ -12112,11 +12285,12 @@ function initializeDateUpdates() {
     const lastUpdate = parseInt(localStorage.getItem('lastDateUpdate') || '0');
     const now = Date.now();
     
-    // Update if more than 1 hour has passed or no previous update
-    if (!lastUpdate || (now - lastUpdate) > 3600000) {
+    // Update if more than 1 hour has passed, no previous update, or the day changed
+    const dayChanged = lastUpdate && new Date(lastUpdate).toDateString() !== new Date(now).toDateString();
+    if (!lastUpdate || dayChanged || (now - lastUpdate) > 3600000) {
       fetchIslamicDate();
     }
-  }, 3600000); // Check every hour
+  }, 15 * 60 * 1000); // Check every 15 minutes (cheap: only fetches when needed)
 }
 
 // Call this when the page loads
@@ -12138,8 +12312,16 @@ document.addEventListener('click', function(e) {
 });
 
 
-// on DOM ready, re‑apply saved mode:
+// on DOM ready, re‑apply the saved wallpaper (uploaded one included) and mode:
 document.addEventListener('DOMContentLoaded', () => {
+  const select = document.getElementById('predefinedWallpapers');
+  const custom = localStorage.getItem('customWallpaper');
+  if (custom && select) addUploadedWallpaperToDropdown(custom);
+  const chosen = localStorage.getItem('selectedWallpaper');
+  if (select && chosen) {
+    const value = chosen === 'custom' ? custom : chosen;
+    if (value && Array.from(select.options).some(o => o.value === value)) select.value = value;
+  }
   const saved = localStorage.getItem('wallpaperMode') || 'static';
   document.getElementById('modeSelect').value = saved;
   changeWallpaperMode(saved);
@@ -12150,115 +12332,36 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
+// Link that opens the verse on screen (?verse=2:255). The page's own address
+// has no verse in it, so sharing window.location.href sent people to a random verse.
+function getVerseShareUrl() {
+  const ref = document.getElementById('verse-container')?.dataset?.verseReference || '';
+  const base = window.location.origin + window.location.pathname;
+  return /^\d{1,3}:\d{1,3}$/.test(ref) ? `${base}?verse=${ref}` : base;
+}
+
 function shareOnFacebook() {
     const verseText = document.getElementById('verse').innerText;
-    const url = encodeURIComponent(window.location.href);
+    const url = encodeURIComponent(getVerseShareUrl());
     window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}&quote=${encodeURIComponent(verseText)}`, '_blank');
 }
 
 function shareOnTwitter() {
     const verseText = document.getElementById('verse').innerText.substring(0, 140);
-    const url = encodeURIComponent(window.location.href);
+    const url = encodeURIComponent(getVerseShareUrl());
     window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(verseText)}&url=${url}`, '_blank');
 }
 
 function shareOnWhatsApp() {
     const verseText = document.getElementById('verse').innerText;
-    const url = encodeURIComponent(window.location.href);
+    // (the link was encoded twice before, so it arrived as unclickable %3A%2F%2F text)
+    const url = getVerseShareUrl();
     window.open(`https://wa.me/?text=${encodeURIComponent(verseText + '\n\n' + url)}`, '_blank');
 }
 
 
 
 
-// Add lazy loading for images and audio
-function lazyLoadResources() {
-  // For images
-  const images = document.querySelectorAll('img');
-  images.forEach(img => {
-    img.loading = 'lazy';
-  });
-
-  // For audio
-  currentAudioPlayer.preload = 'none';
-}
-
-// Create a better error handling system
-function handleError(error, type = 'general') {
-  console.error(`[${type.toUpperCase()}] Error:`, error);
-  
-  const errorMessages = {
-    audio: 'Unable to play audio. Please try again.',
-    network: 'Network connection issue. Please check your connection.',
-    general: 'An error occurred. Please try again.'
-  };
-
-  showToast(errorMessages[type] || errorMessages.general);
-}
-// Add modern share API support
-async function shareVerse() {
-  const verse = document.getElementById('verse').innerText;
-  const translation = document.getElementById('translation').innerText;
-  const verseReference = document.getElementById('verse-container').dataset.verseReference;
-  
-  const imageUrl = `/api/verse-image?` + new URLSearchParams({
-    verse: verse,
-    translation: translation,
-    reference: verseReference
-  });
-
-  // Update meta tags with the dynamic image
-  document.querySelector('meta[property="og:image"]').content = window.location.origin + imageUrl;
-  document.querySelector('meta[property="twitter:image"]').content = window.location.origin + imageUrl;
-
-  // Show share options
-  toggleShareOptions();
-}
-// Add loading progress indicator
-function updateLoadingProgress(progress) {
-  const progressBar = document.createElement('div');
-  progressBar.className = 'loading-progress';
-  progressBar.style.width = `${progress}%`;
-  document.getElementById('loadingIndicator').appendChild(progressBar);
-}
-// Add theme customization
-function setTheme(theme) {
-  const root = document.documentElement;
-  const themes = {
-    light: {
-      background: '#ffffff',
-      text: '#000000',
-      primary: '#61dafb'
-    },
-    dark: {
-      background: '#1f1e1e',
-      text: '#ffffff',
-      primary: '#61dafb'
-    }
-  };
-
-  Object.entries(themes[theme]).forEach(([property, value]) => {
-    root.style.setProperty(`--${property}`, value);
-  });
-  
-  localStorage.setItem('theme', theme);
-}
-// Improve keyboard navigation
-function setupKeyboardNavigation() {
-  document.addEventListener('keydown', (e) => {
-    switch(e.key) {
-      case 'ArrowRight':
-        fetchVerse(getRandomVerseNumber());
-        break;
-      case 'Space':
-        toggleAudio();
-        break;
-      case 'Escape':
-        hideSearchResults();
-        break;
-    }
-  });
-}
 
 
 
@@ -12318,10 +12421,12 @@ const readingStreak = {
 
   isConsecutiveDay() {
     if (!this.lastRead) return false;
+    // Compare calendar days (midnight to midnight). Measuring from yesterday's
+    // midnight to *now* gave 1-2 days, Math.ceil turned that into 2, and the
+    // streak reset to 1 every day. Math.round also absorbs DST hours.
     const lastDate = new Date(this.lastRead);
-    const today = new Date();
-    const diffTime = Math.abs(today - lastDate);
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    const today = new Date(new Date().toDateString());
+    const diffDays = Math.round((today - lastDate) / (1000 * 60 * 60 * 24));
     return diffDays === 1;
   },
 
@@ -12349,13 +12454,24 @@ const readingGoals = {
   },
 
   setDailyGoal(goal) {
-    this.dailyGoal = parseInt(goal);
-    localStorage.setItem('dailyVerseGoal', goal);
+    const parsed = parseInt(goal, 10);
+    if (!Number.isFinite(parsed) || parsed < 1) return false;
+    this.dailyGoal = Math.min(parsed, 1000);
+    localStorage.setItem('dailyVerseGoal', String(this.dailyGoal));
     this.updateGoalsUI();
+    return true;
   },
 
   addVerseRead() {
-    // Check if should show goal completion notification
+    // A tab left open past midnight starts a new day too
+    this.checkDailyReset();
+    if (typeof readingStreak !== 'undefined') {
+      readingStreak.checkStreak();
+      readingStreak.updateStreakUI();
+    }
+    this.versesReadToday++;
+    localStorage.setItem('versesReadToday', this.versesReadToday);
+    // Celebrate when the goal is reached (it fired one verse late before)
     if (this.versesReadToday >= this.dailyGoal) {
       const currentTime = Date.now();
       if (!this.lastGoalNotification || 
@@ -12365,14 +12481,13 @@ const readingGoals = {
         localStorage.setItem('lastGoalNotification', currentTime);
       }
     }
-    this.versesReadToday++;
-    localStorage.setItem('versesReadToday', this.versesReadToday);
     this.updateGoalsUI();
   },
 
   checkDailyReset() {
     const today = new Date().toDateString();
     if (this.lastGoalCheck !== today) {
+      this.lastGoalCheck = today;
       this.versesReadToday = 0;
       this.lastGoalNotification = null; // Reset notification on new day
       localStorage.setItem('versesReadToday', '0');
@@ -12383,7 +12498,7 @@ const readingGoals = {
 
   updateGoalsUI() {
     const goalsElement = document.getElementById('readingGoals');
-    const progress = (this.versesReadToday / this.dailyGoal * 100).toFixed(2);
+    const progress = Math.min(100, this.versesReadToday / this.dailyGoal * 100).toFixed(2);
     goalsElement.innerHTML = `
       <div class="goals-container">
         <div class="goal-progress-bar" style="width: ${progress}%"></div>
@@ -12452,7 +12567,7 @@ async function fetchPreviousVerse() {
         currentAudioPlayer.pause();
         currentAudioPlayer.currentTime = 0;
         isAudioPlaying = false;
-        document.getElementById('audioIcon').src = 'https://cdn-icons-png.flaticon.com/512/727/727245.png';
+        document.getElementById('audioIcon').src = 'icons/play.svg';
       }
 
       lastVerseTime = Date.now(); // assuming currentTime is timestamp
@@ -12466,7 +12581,8 @@ async function fetchPreviousVerse() {
   }
 }
 
-fetchIslamicDate();
+// (fetchIslamicDate() also ran here; initializeDateUpdates() on DOMContentLoaded
+// already loads it, so the date was requested twice at every page load)
 
 // Add debounced search function
 function debounceSearch(func, wait) {
@@ -12477,15 +12593,14 @@ function debounceSearch(func, wait) {
   };
 }
 
-// Update search input handler
-document.getElementById('searchInput').addEventListener('input', debounceSearch(function(e) {
-  const query = e.target.value.trim();
-  if (query.length >= 2) {
-    performSearch(query);
-  } else {
-    hideSearchResults();
+// Menu search runs on Enter (or the Search button). It used to open the
+// results window on every keystroke, over the menu, while you were still typing.
+document.getElementById('searchInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    performSearch(e.target.value);
   }
-}, 300));
+});
 // Add search history functionality
 const searchHistory = {
   maxItems: 10,
@@ -12585,16 +12700,6 @@ function createSearchResultsOverlay() {
   return overlay;
 }
 
-function highlightSearchTerms(text, searchQuery) {
-  if (!searchQuery) return text;
-  const words = searchQuery.trim().split(/\s+/);
-  let highlightedText = text;
-  words.forEach(word => {
-    const regex = new RegExp(`(${word})`, 'gi');
-    highlightedText = highlightedText.replace(regex, '<span class="highlight">$1</span>');
-  });
-  return highlightedText;
-}
 // Initialize search history
 searchHistory.init();
 // Add these functions to your JavaScript
@@ -12603,29 +12708,6 @@ function showAddCategory() {
   addCategorySection.style.display = addCategorySection.style.display === 'none' ? 'block' : 'none';
 }
 
-// Add debouncing for scroll and resize events
-function debounce(func, wait) {
-  let timeout;
-  return function executedFunction(...args) {
-    const later = () => {
-      clearTimeout(timeout);
-      func(...args);
-    };
-    clearTimeout(timeout);
-    timeout = setTimeout(later, wait);
-  };
-}
-
-// Use Intersection Observer for lazy loading
-const lazyLoadObserver = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      const img = entry.target;
-      img.src = img.dataset.src;
-      lazyLoadObserver.unobserve(img);
-    }
-  });
-});
 function showAbout(event) {
   event.stopPropagation();
   const aboutContainer = document.getElementById("aboutContainer");
@@ -12646,15 +12728,11 @@ document.addEventListener('click', function(event) {
     hideAbout();
   }
 });
-// Add to your existing JavaScript file
-function openRamadanPage() {
-    window.location.href = 'ramadan.html';
-}
 // Add these new sharing functions
 function shareOnTelegram() {
   const verseText = document.getElementById('verse').innerText;
   const translation = document.getElementById('translation').innerText;
-  const url = encodeURIComponent(window.location.href);
+  const url = encodeURIComponent(getVerseShareUrl());
   const text = encodeURIComponent(`${verseText}\n\n${translation}`);
   window.open(`https://t.me/share/url?url=${url}&text=${text}`, '_blank');
 }
@@ -12666,119 +12744,18 @@ function copyLink() {
     const translation = document.getElementById('translation').innerText;
     
     // Create the sharing URL
-    const baseUrl = window.location.origin + window.location.pathname;
-    const shareUrl = `${baseUrl}?verse=${verseReference}`;
+    const shareUrl = getVerseShareUrl();
 
-    // Create a temporary element to hold the URL
-    const tempInput = document.createElement('input');
-    tempInput.value = shareUrl;
-    document.body.appendChild(tempInput);
-    
-    // Copy the URL
-    tempInput.select();
-    document.execCommand('copy');
-    document.body.removeChild(tempInput);
-    
-    showToast('Link copied to clipboard!');
-}
-function fallbackCopyToClipboard(text) {
-  try {
-    // Create temporary textarea
-    const textArea = document.createElement('textarea');
-    textArea.value = text;
-    
-    // Make it invisible
-    textArea.style.position = 'fixed';
-    textArea.style.opacity = '0';
-    textArea.style.left = '-999999px';
-    textArea.style.top = '-999999px';
-    
-    document.body.appendChild(textArea);
-    
-    // Select and copy
-    textArea.focus();
-    textArea.select();
-    
-    const successful = document.execCommand('copy');
-    document.body.removeChild(textArea);
-    
-    if (successful) {
-      showToast('Link copied to clipboard!');
+    // Modern clipboard first; the old execCommand way is the fallback
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(shareUrl)
+        .then(() => showToast('Link copied to clipboard!'))
+        .catch(() => fallbackCopyToClipboard(shareUrl));
     } else {
-      showToast('Failed to copy link - please copy manually');
-      console.log('Share URL:', text);
+      fallbackCopyToClipboard(shareUrl);
     }
-  } catch (err) {
-    console.error('Fallback clipboard copy failed:', err);
-    showToast('Failed to copy link - please copy manually');
-    console.log('Share URL:', text);
-  }
-}
-
-// Update the downloadImage function with better loading indicator
-async function downloadImage() {
-  const loadingOverlay = document.createElement('div');
-  loadingOverlay.className = 'loading-overlay';
-  loadingOverlay.innerHTML = '<div class="loading-spinner"></div>';
-  document.body.appendChild(loadingOverlay);
-
-  try {
-    const verseContainer = document.getElementById('verse-container');
-    
-    // Hide interactive elements
-    const elementsToHide = ['audioControls', 'verse-buttons', 'progressControl'];
-    const originalDisplay = {};
-    elementsToHide.forEach(id => {
-      const element = document.getElementById(id);
-      if (element) {
-        originalDisplay[id] = element.style.display;
-        element.style.display = 'none';
-      }
-    });
-
-    // Add watermark
-    const watermark = document.createElement('div');
-    watermark.style.cssText = `
-      position: absolute;
-      bottom: 20px;
-      right: 20px;
-      color: rgba(255, 255, 255, 0.5);
-      font-size: 14px;
-      font-family: 'Roboto', sans-serif;
-    `;
-    watermark.textContent = 'quranverse.com';
-    verseContainer.appendChild(watermark);
-
-    // Generate image
-    const canvas = await html2canvas(verseContainer, {
-      scale: 2,
-      useCORS: true,
-      logging: false,
-      backgroundColor: null
-    });
-
-    // Restore elements and remove watermark
-    elementsToHide.forEach(id => {
-      const element = document.getElementById(id);
-      if (element) {
-        element.style.display = originalDisplay[id];
-      }
-    });
-    verseContainer.removeChild(watermark);
-
-    // Download image
-    const link = document.createElement('a');
-    link.download = 'quranic-verse.png';
-    link.href = canvas.toDataURL('image/png');
-    link.click();
-
-    showToast('Image downloaded successfully!');
-  } catch (error) {
-    console.error('Error generating image:', error);
-    showToast('Failed to generate image');
-  } finally {
-    document.body.removeChild(loadingOverlay);
-  }
+    const opts = document.getElementById('shareOptions');
+    if (opts) opts.style.display = 'none';
 }
 
 // Add modern Web Share API support
@@ -12852,11 +12829,13 @@ function handleURLAndHistory() {
     const baseUrl = window.location.origin + window.location.pathname;
     window.history.replaceState({}, '', baseUrl);
     
-    // Load the specific verse from the shared link
-    const [surah, ayah] = verseReference.split(':');
-    if (surah && ayah) {
-      return { surah, ayah };
+    // Load the specific verse from the shared link ("2:255"; older links
+    // may carry the absolute number, e.g. "262"). Reject anything out of range.
+    const parsed = parseVerseKey(verseReference);
+    if (parsed) {
+      return { surah: parsed.surah, ayah: parsed.ayah };
     }
+    if (typeof showToast === 'function') showToast("That shared verse link isn't valid, showing a random verse.");
   }
   return null;
 }
@@ -12908,151 +12887,7 @@ document.addEventListener('DOMContentLoaded', () => {
   loadSavedTheme();
 });
 
-// Add lazy loading for images and resources
-const lazyLoad = {
-  init() {
-    const images = document.querySelectorAll('img[data-src]');
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.src = entry.dataset.src;
-          observer.unobserve(entry.target);
-        }
-      });
-    });
-    images.forEach(img => observer.observe(img));
-  }
-};
 // Add to your existing JavaScript
-const audioFeatures = {
-  audioQueue: [],
-  
-  addToQueue(verseAudio) {
-    this.audioQueue.push(verseAudio);
-  },
-  
-  playQueue() {
-    if (this.audioQueue.length > 0) {
-      const nextAudio = this.audioQueue.shift();
-      currentAudioPlayer.src = nextAudio;
-      currentAudioPlayer.play();
-    }
-  },
-  
-  enableAudioBookmark() {
-    // Save audio playback position
-    currentAudioPlayer.addEventListener('timeupdate', () => {
-      localStorage.setItem('audioPosition', currentAudioPlayer.currentTime);
-    });
-  }
-};// Add to your existing JavaScript
-const searchEnhancements = {
-  filters: {
-    surah: null,
-    topic: null,
-    language: 'en'
-  },
-  
-  async searchWithFilters(query) {
-    const searchParams = new URLSearchParams({
-      q: query,
-      surah: this.filters.surah || '',
-      topic: this.filters.topic || '',
-      lang: this.filters.language
-    });
-    
-    const results = await fetch(`/api/search?${searchParams}`);
-    return results.json();
-  },
-  
-  highlightMatches(text, query) {
-    return text.replace(new RegExp(query, 'gi'), 
-      match => `<mark class="highlight">${match}</mark>`);
-  }
-};// Add to your existing JavaScript
-const memorizationTools = {
-  words: new Set(),
-  
-  initializeMemorizationMode() {
-    const verseText = document.getElementById('verse');
-    const words = verseText.textContent.split(' ');
-    
-    verseText.innerHTML = words.map(word => 
-      `<span class="word" onclick="memorizationTools.toggleWord(this)">${word}</span>`
-    ).join(' ');
-  },
-  
-  toggleWord(element) {
-    element.classList.toggle('hidden');
-    if (element.classList.contains('hidden')) {
-      this.words.add(element.textContent);
-    } else {
-      this.words.delete(element.textContent);
-    }
-  }
-};// Add to your existing themes object
-const themeSystem = {
-  themes: {
-    ...themes,
-    customTheme: {
-      primary: '#BE9656',
-      secondary: '#1A1410',
-      text: '#E8DCC4',
-      background: 'rgba(26, 20, 16, 0.85)'
-    }
-  },
-  
-  createCustomTheme(colors) {
-    this.themes.customTheme = {
-      primary: colors.primary,
-      secondary: colors.secondary,
-      text: colors.text,
-      background: colors.background
-    };
-    this.applyTheme('customTheme');
-  }
-};// Add to your existing JavaScript
-const communityFeatures = {
-  async addComment(verseId, comment) {
-    const response = await fetch('/api/comments', {
-      method: 'POST',
-      body: JSON.stringify({ verseId, comment })
-    });
-    return response.json();
-  },
-  
-  async shareToGroup(verseId, groupId) {
-    const response = await fetch('/api/share', {
-      method: 'POST',
-      body: JSON.stringify({ verseId, groupId })
-    });
-    return response.json();
-  }
-};// Add to your existing JavaScript
-const performanceOptimizer = {
-  init() {
-    this.lazyLoadImages();
-    this.prefetchNextVerse();
-    this.optimizeAnimations();
-  },
-  
-  lazyLoadImages() {
-    const images = document.querySelectorAll('img[data-src]');
-    const imageObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.src = entry.target.dataset.src;
-          imageObserver.unobserve(entry.target);
-        }
-      });
-    });
-    images.forEach(img => imageObserver.observe(img));
-  },
-  
-  prefetchNextVerse() {
-    // Prefetch next verse data
-  }
-};// Add to your existing JavaScript
 // Replace the existing keyboardNavigation object with this simpler version
 const keyboardNavigation = {
   init() {
@@ -13142,8 +12977,7 @@ const menuManager = {
   init() {
     // Add event listeners with proper passive option for better performance
     document.addEventListener('click', this.handleOutsideClick, { passive: true });
-    document.addEventListener('touchstart', this.handleTouchStart, { passive: true });
-    document.addEventListener('touchmove', this.handleTouchMove, { passive: false }); // Need to prevent default here
+    // (touchstart/touchmove were registered here with handlers that were never written)
     
     // Initialize ARIA attributes
     const menuArrow = document.getElementById('menuArrow');
@@ -13235,49 +13069,6 @@ function closeMenu(){
 // Keep menu sections always visible (no collapsible behavior per user request)
 
 
-async function fetchWordByWordData(surahNumber, ayahNumber) {
-  try {
-    const response = await fetch(`https://api.quran.com/api/v4/quran/verses/uthmani?verse_key=${surahNumber}:${ayahNumber}`);
-    if (!response.ok) {
-      throw new Error('Failed to fetch word by word data');
-    }
-    
-    const verseData = await response.json();
-    
-    // Get the detailed word information
-    const wordResponse = await fetch(`https://api.quran.com/api/v4/verses/by_key/${surahNumber}:${ayahNumber}?words=true&translations=none&tafsirs=none&word_fields=text_uthmani,translation,transliteration`);
-    if (!wordResponse.ok) {
-      throw new Error('Failed to fetch word details');
-    }
-    
-    const wordData = await wordResponse.json();
-    return wordData.verse;
-  } catch (error) {
-    console.error('Error fetching word-by-word data:', error);
-    return null;
-  }
-}
-// Add these functions to your JavaScript
-
-// Function to handle clicking on an Arabic word
-function handleWordClick(event) {
-  if (event.target.classList.contains('arabic-word')) {
-    const translation = event.target.querySelector('.word-translation').textContent;
-    const arabic = event.target.textContent.trim();
-    
-    // We could implement a click action here, like copying the word
-    // or showing a modal with more information
-    
-    // For now, let's just show a toast with the translation
-    showToast(`${arabic}: ${translation}`);
-  }
-}
-
-// Add event listener to the verse container
-document.addEventListener('DOMContentLoaded', function() {
-  const verseElement = document.getElementById('verse');
-  verseElement.addEventListener('click', handleWordClick);
-});
 const verses = [
     {
       arabic: "إِنَّ مَعَ الْعُسْرِ يُسْرًا",
@@ -13305,30 +13096,23 @@ const verses = [
     
     const options = {
       body: body,
-      icon: "website icon.png",
-      badge: "website icon.png",
+      icon: "WEBSITE%20111ICON.png",   // "website icon.png" doesn't exist (paths are case-sensitive on Pages)
+      badge: "WEBSITE%20111ICON.png",
       lang: "ar",
       vibrate: [200, 100, 200],
       tag: "quran-verse",
       renotify: true
     };
 
-    if (!("Notification" in window)) return;
-
-    if (Notification.permission === "granted") {
-      new Notification(title, options);
-    } else if (Notification.permission !== "denied") {
-      Notification.requestPermission().then(permission => {
-        if (permission === "granted") {
-          new Notification(title, options);
-        }
-      });
-    }
+    // Only when permission was already given. Asking on page load, with no
+    // tap, is blocked or flagged by browsers (Safari rejects it outright), and
+    // `new Notification()` throws on Android Chrome, so guard it.
+    if (!("Notification" in window) || Notification.permission !== "granted") return false;
+    try { new Notification(title, options); return true; } catch (_) { return false; }
   }
   const today = new Date().toDateString();
   if (localStorage.getItem("lastVerseNotify") !== today) {
-    sendRandomVerseNotification();
-    localStorage.setItem("lastVerseNotify", today);
+    if (sendRandomVerseNotification()) localStorage.setItem("lastVerseNotify", today);
   }
 /* ---------- Tajwīd toggle persistence ---------- */
 window.isTajweedEnabled = JSON.parse(localStorage.getItem('tajweedColours') || 'false');
@@ -13343,10 +13127,18 @@ document.getElementById('tajweedToggle').addEventListener('change', async e=>{
   const [s,a]=ref.split(':');
   const verseEl = document.getElementById('verse');
   if(window.isTajweedEnabled){
-    verseEl.innerHTML = await fetchTajweedHTML(s,a);
+    try {
+      const html = await fetchTajweedHTML(s,a);
+      // ignore it if the verse changed or the switch was turned off meanwhile
+      if (window.isTajweedEnabled && vc.dataset.verseReference === ref) verseEl.innerHTML = html;
+    } catch (err) {
+      console.error('Tajwid fetch failed', err);
+      showToast('Tajweed colours could not be loaded');
+    }
   }else{
-    // restore plain text already stored in dataset
-    verseEl.innerText = verseEl.textContent.replace(/\s+/g,' ').trim();
+    // back to the plain text of the verse (the coloured text comes from a
+    // different edition, so its letters aren't the same)
+    verseEl.textContent = lastPlainVerseText || verseEl.textContent.replace(/\s+/g,' ').trim();
   }
 });
 
@@ -13395,7 +13187,10 @@ if (viewProgressBtn) {
 
   updateDailyGoal() {
     const newGoal = document.getElementById('newGoalInput').value;
-    readingGoals.setDailyGoal(newGoal);
+    if (!readingGoals.setDailyGoal(newGoal)) {
+      showToast('Enter a goal of at least 1 verse');
+      return;
+    }
     showToast('Daily goal updated!');
     this.updatePopupContent();
   },
@@ -13412,6 +13207,8 @@ if (viewProgressBtn) {
     localStorage.removeItem('lastReadDate');
     localStorage.removeItem('versesReadToday');
     localStorage.removeItem('dailyVerseGoal');
+    localStorage.removeItem('lastGoalCheck');
+    localStorage.removeItem('lastGoalNotification');
 
     quranProgress.init();
     readingStreak.init();
@@ -13452,10 +13249,6 @@ function syncBookmarksToAndroid() {
     }
   }
   document.addEventListener('DOMContentLoaded', syncBookmarksToAndroid);
-  function shareOnDevice() {
-  const verseText = document.getElementById('verse').innerText;
-  Android.shareVerse(verseText);
-}
 /* ── Sleep-timer ─────────────────────────────────────────────── */
 let sleepTimerId = null;
 function openSleepTimer(){document.getElementById('sleepTimerModal').style.display='block';}
@@ -13464,7 +13257,8 @@ function setSleepTimer(min){
   if (sleepTimerId){clearTimeout(sleepTimerId); sleepTimerId=null;}
   if (min>0){
     sleepTimerId = setTimeout(()=>{
-      if(currentAudioPlayer){currentAudioPlayer.pause();}
+      sleepTimerId = null;
+      stopAudioPlayback(false);
       showToast('Sleep-timer reached – audio stopped.');
     },min*60000);
     showToast(`Sleep-timer set for ${min} min`);
@@ -13474,31 +13268,6 @@ function setSleepTimer(min){
   closeSleepTimer();
 }
 
-/* ── Gapless cross-fade (1 s) ────────────────────────────────── */
-let preloadedAudio = null;
-async function preloadNextAudio(nextVerse){
-  const url = await getAudioUrl(nextVerse);
-  preloadedAudio = new Audio(url);
-  preloadedAudio.preload = 'auto';
-}
-async function playAudioGapless(nextVerse){
-  if(preloadedAudio){                // already have next track
-    const fadeSec = 1, step = 0.1;
-    preloadedAudio.volume = 0;
-    preloadedAudio.play();
-    const fader = setInterval(()=>{
-      currentAudioPlayer.volume = Math.max(0, currentAudioPlayer.volume-step);
-      preloadedAudio.volume     = Math.min(1, preloadedAudio.volume+step);
-      if(preloadedAudio.volume>=1){clearInterval(fader);}
-    },fadeSec*1000*step);
-    currentAudioPlayer = preloadedAudio;  // hand over
-    preloadedAudio = null;
-    preloadNextAudio(nextVerse+1);        // queue following verse
-  }else{
-    await fetchVerse(nextVerse);
-    playAudio();                          // fallback
-  }
-}
 
 /* 'ended' handling for every player lives in handleAudioEnded() */
 
@@ -13642,7 +13411,9 @@ function updateView() {
     items = [...panel.querySelectorAll('.ts-item')];
     items.forEach((el, i) => { el.id = `ts-opt-${i}`; el.setAttribute('role', 'option'); el.style.setProperty('--i', i); });
     setActive(items.length ? 0 : -1);
-    open();
+    // A late answer (the debounce fires after Enter) must not reopen the
+    // panel once the search has been submitted and the field has lost focus
+    if (document.activeElement === input) open();
   }
   function setActive(i) {
     items.forEach((el) => { el.classList.remove('is-active'); el.setAttribute('aria-selected', 'false'); });
@@ -13934,12 +13705,8 @@ function updateView() {
       const q = (refMaybe ?? (document.getElementById('title-search')?.value || '')).trim();
       const isJump = reJump.test(q);
       if (isJump && !window.shouldKeepTimerOnSearch()) {
-        try {
-          if (typeof window.pauseVerseTimer === 'function') pauseVerseTimer();
-          else if (typeof window.stopVerseTimer === 'function') stopVerseTimer();
-          else if (typeof window.stopAutoChange === 'function') stopAutoChange();
-          else if (window.autoChangeInterval) { clearInterval(window.autoChangeInterval); window.autoChangeInterval = null; }
-        } catch(_) {}
+        // (the names tried here before didn't exist, so the switch did nothing)
+        try { if (typeof stopVerseChangeTimer === 'function') stopVerseChangeTimer(); } catch(_) {}
       }
       return orig.apply(this, arguments);
     };
@@ -14183,6 +13950,11 @@ function updateView() {
     const side = document.getElementById('searchInput');
     const q = String((typeof maybeQuery === 'string' && maybeQuery) || (side && side.value) || '').trim();
     if (!q) { close(); return; }
+    // Searches from the settings menu: close the menu so the results / verse show
+    if (typeof closeMenu === 'function') closeMenu();
+    // ...and don't hand focus back to a field inside the closed menu later
+    // (on phones that would pop the keyboard up)
+    if (side && document.activeElement === side) side.blur();
     if (typeof isSurahAyahFormat === 'function' && isSurahAyahFormat(q)) {
       const [s, a] = q.split(':').map((x) => parseInt(x, 10));
       close();
@@ -14318,7 +14090,7 @@ function updateView() {
     const brand = document.createElement('div');
     brand.className = 'brand';
     const logo = document.createElement('img');
-    logo.src = 'WEBSITE ICON.png';
+    logo.src = 'icons/icon-192.png';
     logo.alt = 'QuranVerse';
     const title = document.createElement('span');
     title.textContent = 'QuranVerse';
@@ -14418,8 +14190,10 @@ function updateView() {
       const blob = await generateShareCardBlob({ aspect: 'square', theme: __cardTheme });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = `quranic-verse-${__cardTheme}.png`; a.click();
-      URL.revokeObjectURL(url);
+      a.href = url; a.download = `quranic-verse-${__cardTheme}.png`;
+      document.body.appendChild(a); a.click(); a.remove();
+      // Revoking right away can cancel the download in Safari/Firefox
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
       if (typeof showToast === 'function') showToast('Image downloaded');
     } catch (e) {
       console.error('Card download failed:', e);
@@ -14435,12 +14209,12 @@ function updateView() {
   // Improved device share (desktop + mobile)
   async function shareOnDevice() {
     const { verse, translation, meta } = getVerseBits();
-    const url = window.location.href;
-    const text = [verse, translation, meta, url].filter(Boolean).join('\n\n');
+    const url = (typeof getVerseShareUrl === 'function') ? getVerseShareUrl() : window.location.href;
+    const text = [verse, translation, meta].filter(Boolean).join('\n\n');
 
     try {
       if (window.Android && typeof window.Android.shareVerse === 'function') {
-        window.Android.shareVerse(text);
+        window.Android.shareVerse(`${text}\n\n${url}`);
         return;
       }
     } catch(_) {}
@@ -14456,7 +14230,7 @@ function updateView() {
     }
 
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(`${text}\n\n${url}`);
       if (typeof showToast === 'function') showToast('Share text copied to clipboard');
     } catch (e) {
       console.warn('Clipboard failed, showing options');
@@ -14466,6 +14240,45 @@ function updateView() {
   }
 
   document.addEventListener('DOMContentLoaded', bindDesignerControls);
+
+  // Keyboard shortcuts listed in About (→ new verse, ← previous, Space
+  // play/pause, Esc close). The keyboardNavigation object meant for this was
+  // never started, so none of them worked.
+  (function keyboardShortcuts() {
+    const shown = (id) => { const el = document.getElementById(id); return el && el.style.display === 'block' ? el : null; };
+    const closers = [
+      ['sleepTimerModal', () => closeSleepTimer()],
+      ['cardDesigner', () => closeCardDesigner()],
+      ['bookmarkModal', () => closeBookmarkModal()],
+      ['bookmarksPopup', () => hideBookmarksPopup()],
+      ['progressPopup', () => { document.getElementById('progressPopup').style.display = 'none'; }],
+      ['aboutContainer', () => hideAbout()],
+      ['shareOptions', () => { document.getElementById('shareOptions').style.display = 'none'; }]
+    ];
+    document.addEventListener('keydown', (e) => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (window.SearchResults && SearchResults.isOpen && SearchResults.isOpen()) return; // it has its own keys
+      if (document.getElementById('menuItems')?.classList.contains('active')) return;  // menuManager handles Esc
+
+      if (e.key === 'Escape') {
+        const hit = closers.find(([id]) => shown(id));
+        if (hit) { e.preventDefault(); hit[1](); return; }
+        const tafsir = document.getElementById('tafsir-panel');
+        if (tafsir && tafsir.classList.contains('active')) { e.preventDefault(); toggleTafsir(); }
+        return;
+      }
+
+      const t = e.target;
+      const typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(t.tagName) ||
+                           (t.getAttribute && t.getAttribute('role') === 'button'));
+      if (typing) return;
+      if (closers.some(([id]) => id !== 'shareOptions' && shown(id))) return; // a dialog is open
+
+      if (e.key === 'ArrowRight') { e.preventDefault(); fetchVerse(getRandomVerseNumber()); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); fetchPreviousVerse(); }
+      else if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); toggleAudio(); }
+    });
+  })();
 </script>
 <!-- Kept at the end of <body> so no card can trap these fixed layers -->
 <!-- Sleep-timer modal -->
@@ -14483,6 +14296,131 @@ function updateView() {
       <div id="dataLoadingOverlay" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center;">
         <p style="color: #fff; font-size: 1.5em;">Loading data...</p>
       </div>
+<script>
+/* Accessibility layer: keyboard + screen-reader support for the icon controls.
+   Many controls are <div>/<i> elements with onclick; this gives them a button
+   role, a name, a tab stop and Enter/Space activation without touching their
+   markup or look. Also keeps live state (play/pause, loop) announced. */
+(function qvA11y() {
+  const CLICKABLE = [
+    '#audioControls > div',
+    '#verse-controls .control-icon',
+    '#shareOptions .share-option',
+    '#viewProgressBtn',
+    '#sleepTimerModal .close',
+    '#islamic-calendar'
+  ].join(',');
+
+  function nameFor(el) {
+    if (el.getAttribute('aria-label')) return null;
+    const t = el.getAttribute('title');
+    if (t) return t;
+    const img = el.querySelector('img[alt]');
+    if (img && img.alt) return img.alt;
+    const txt = (el.textContent || '').trim();
+    if (txt === '\u00d7' || txt === '\u2715') return 'Close';
+    return null;
+  }
+
+  function enhance(root) {
+    (root || document).querySelectorAll(CLICKABLE).forEach((el) => {
+      if (el.dataset.qvA11y) return;
+      el.dataset.qvA11y = '1';
+      if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+      if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
+      const n = nameFor(el);
+      if (n) el.setAttribute('aria-label', n);
+    });
+  }
+
+  // Enter / Space activate any role=button element that isn't a real <button>
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+    if (e.defaultPrevented) return;  // element has its own handler (e.g. the settings gear)
+    const el = e.target;
+    if (!el || el.tagName === 'BUTTON' || el.tagName === 'A' ||
+        el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA') return;
+    if (el.getAttribute('role') !== 'button') return;
+    e.preventDefault();            // Space would otherwise scroll the page
+    el.click();
+  });
+
+  function syncAudioState() {
+    const icon = document.getElementById('audioIcon');
+    const btn = document.getElementById('audioControl');
+    if (!icon || !btn) return;
+    const playing = /pause/.test(icon.getAttribute('src') || '');
+    const label = playing ? 'Pause recitation' : 'Play recitation';
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    if (icon.alt !== label) icon.alt = label;
+  }
+
+  function syncLoopState() {
+    const icon = document.getElementById('loopIcon');
+    const btn = document.getElementById('loopControl');
+    if (!icon || !btn) return;
+    btn.setAttribute('aria-label', 'Loop');
+    btn.setAttribute('aria-pressed', icon.alt === 'Loop On' ? 'true' : 'false');
+  }
+
+  // Arabic snippets rendered by search / suggestions: mark their language
+  function tagArabic(node) {
+    if (!node || node.nodeType !== 1) return;
+    const sel = '[dir="rtl"]:not([lang]), .srm-ar:not([lang])';
+    if (node.matches && node.matches(sel)) node.setAttribute('lang', 'ar');
+    node.querySelectorAll && node.querySelectorAll(sel).forEach((el) => el.setAttribute('lang', 'ar'));
+  }
+
+  function init() {
+    enhance();
+
+    const toast = document.getElementById('toast');
+    if (toast) {
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      toast.setAttribute('aria-atomic', 'true');
+    }
+
+    // Popups and modals: expose them as dialogs named by their heading
+    ['bookmarksPopup', 'bookmarkModal', 'progressPopup', 'aboutContainer', 'sleepTimerModal'].forEach((id) => {
+      const d = document.getElementById(id);
+      if (!d || d.hasAttribute('role')) return;
+      d.setAttribute('role', 'dialog');
+      const h = d.querySelector('h2');
+      if (h && !d.hasAttribute('aria-label')) d.setAttribute('aria-label', h.textContent.trim());
+    });
+
+    document.querySelectorAll('.calendar-container .icon').forEach((el) => el.setAttribute('aria-hidden', 'true'));
+    // The calendar toggles open on tap/Enter; keep its dates as the spoken name
+    const cal = document.getElementById('islamic-calendar');
+    if (cal && 'MutationObserver' in window) {
+      const syncCal = () => cal.setAttribute('aria-expanded', cal.classList.contains('expanded') ? 'true' : 'false');
+      syncCal();
+      new MutationObserver(syncCal).observe(cal, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    const tafsirTitle = document.getElementById('tafsir-title');
+    if (tafsirTitle && !tafsirTitle.lang) tafsirTitle.lang = 'ar';
+    tagArabic(document.body);
+
+    syncAudioState();
+    syncLoopState();
+    const audioIcon = document.getElementById('audioIcon');
+    const loopIcon = document.getElementById('loopIcon');
+    if ('MutationObserver' in window) {
+      if (audioIcon) new MutationObserver(syncAudioState).observe(audioIcon, { attributes: true, attributeFilter: ['src'] });
+      if (loopIcon) new MutationObserver(syncLoopState).observe(loopIcon, { attributes: true, attributeFilter: ['alt', 'src'] });
+      new MutationObserver((muts) => {
+        for (const m of muts) for (const n of m.addedNodes) tagArabic(n);
+      }).observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+  else init();
+})();
+</script>
 </body>
 </html>
 
