@@ -2,12 +2,20 @@
 // Pages: network first, so people always get the newest version when online
 // and the cached copy when offline. (The old worker served cached pages first,
 // so returning visitors could be stuck on an old version indefinitely.)
-// Static files (icons, fonts): cache first.
-const CACHE = 'qvotd-v2';
+// Static files (icons, fonts): served from cache, refreshed in the background.
+const CACHE = 'qvotd-v3';
+const ICONS = [
+  'play', 'pause', 'repeat', 'repeat-on', 'timer', 'rewind', 'forward',
+  'bookmarks', 'mic', 'progress', 'share', 'link', 'download',
+  'facebook', 'x', 'whatsapp', 'telegram', 'github', 'instagram'
+].map((n) => './icons/' + n + '.svg');
 const ASSETS = [
   './',
   './index.html',
-  './manifest.webmanifest'
+  './manifest.webmanifest',
+  './icons/favicon-32.png',
+  './icons/icon-192.png',
+  ...ICONS
 ];
 
 self.addEventListener('install', (e) => {
@@ -41,10 +49,11 @@ self.addEventListener('fetch', (e) => {
       const cache = await caches.open(CACHE);
       try {
         const res = await fetch(req);
-        if (res.ok) cache.put(req, res.clone());
+        // Store under the bare path so ?verse=… links don't each add a copy
+        if (res.ok) cache.put(url.origin + url.pathname, res.clone());
         return res;
       } catch (_) {
-        return (await cache.match(req)) ||
+        return (await cache.match(req, { ignoreSearch: true })) ||
                (await cache.match('./index.html')) ||
                Response.error();
       }
@@ -55,9 +64,14 @@ self.addEventListener('fetch', (e) => {
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const cached = await cache.match(req);
-    if (cached) return cached;
-    const res = await fetch(req);
-    if (res.ok) cache.put(req, res.clone());
-    return res;
+    const refresh = fetch(req).then((res) => {
+      if (res.ok) cache.put(req, res.clone());
+      return res;
+    });
+    if (cached) {
+      refresh.catch(() => {});               // update quietly for next time
+      return cached;
+    }
+    try { return await refresh; } catch (_) { return Response.error(); }
   })());
 });
