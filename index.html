@@ -21,7 +21,7 @@
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="theme-color" content="#1A1410">
-    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios@1/dist/axios.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
     <!-- Font and Style Links -->
@@ -4017,21 +4017,38 @@ label {
   max-height: 50vh;
   padding: 15px;
 }
-tajweed{display:inline}
-.ham_wasl,.slnt        {color:#AAAAAA}
-.madda_normal          {color:#537FFF}
-.madda_permissible     {color:#4050FF}
-.madda_necessary       {color:#000EBC}
-.qlq                   {color:#DD0008}
-.madda_obligatory      {color:#2144C1}
-.ikhf_shfw             {color:#D500B7}
-.ikhf                  {color:#9400A8}
-.idghm_shfw            {color:#58B800}
-.iqlb                  {color:#26BFFD}
-.idgh_ghn              {color:#169777}
-.idgh_w_ghn            {color:#169200}
-.idgh_mus              {color:#A1A1A1}
-.ghn                   {color:#FF7E1E}
+/* Tajweed colours. The standard palette has dark blues (#000EBC) and reds
+   that disappear on the dark Gold theme, so dark themes get brighter shades of
+   the same colours and the Light theme keeps the usual ones. */
+:root {
+  --tj-silent: #9C978E;   --tj-madda-normal: #8FB0FF;  --tj-madda-perm: #7F8BFF;
+  --tj-madda-nec: #8C7BFF; --tj-madda-obl: #5FA0FF;    --tj-qalqala: #FF5C66;
+  --tj-ikhfa-shaf: #F36FE0; --tj-ikhfa: #CD7BFF;       --tj-idgham-shaf: #8EDB4A;
+  --tj-iqlab: #4FD0FF;    --tj-idgham-ghn: #3CCFA4;    --tj-idgham-wo: #6FD25A;
+  --tj-idgham-mus: #B4AFA6; --tj-ghunna: #FF9C4F;
+}
+html:has(.theme-btn.light-theme.active) {
+  --tj-silent: #8A8A8A;   --tj-madda-normal: #3F6FF0;  --tj-madda-perm: #4050FF;
+  --tj-madda-nec: #000EBC; --tj-madda-obl: #2144C1;    --tj-qalqala: #D0000A;
+  --tj-ikhfa-shaf: #C000A5; --tj-ikhfa: #8A009C;       --tj-idgham-shaf: #3F8F00;
+  --tj-iqlab: #0A8FC8;    --tj-idgham-ghn: #11806A;    --tj-idgham-wo: #2F8A12;
+  --tj-idgham-mus: #7E7E7E; --tj-ghunna: #D45F00;
+}
+tajweed{display:inline;cursor:help}
+.ham_wasl,.slnt        {color:var(--tj-silent)}
+.madda_normal          {color:var(--tj-madda-normal)}
+.madda_permissible     {color:var(--tj-madda-perm)}
+.madda_necessary       {color:var(--tj-madda-nec)}
+.qlq                   {color:var(--tj-qalqala)}
+.madda_obligatory      {color:var(--tj-madda-obl)}
+.ikhf_shfw             {color:var(--tj-ikhfa-shaf)}
+.ikhf                  {color:var(--tj-ikhfa)}
+.idghm_shfw            {color:var(--tj-idgham-shaf)}
+.iqlb                  {color:var(--tj-iqlab)}
+.idgh_ghn              {color:var(--tj-idgham-ghn)}
+.idgh_w_ghn            {color:var(--tj-idgham-wo)}
+.idgh_mus              {color:var(--tj-idgham-mus)}
+.ghn                   {color:var(--tj-ghunna)}
   @keyframes slideUp {
     from {
       transform: translateY(20px);
@@ -4423,14 +4440,10 @@ tajweed{display:inline}
 #verse {
   font-family: var(--quran-arabic-font);
 }
-@font-face {
-  font-family: 'QPC-V4-Tajweed';
-  src: url('/fonts/QPCV4-Tajweed.woff2') format('woff2'),
-       url('/fonts/QPCV4-Tajweed.ttf')  format('truetype');
-  font-weight: normal;
-  font-style: normal;
-}
-.tajweed { font-family: 'QPC-V4-Tajweed'; }
+/* (A QPC V4 Tajweed @font-face pointed at /fonts/, a folder that doesn't
+   exist, and nothing used its class. That font only works with Quran.com's
+   per-page glyph codes, not with this text, so tajweed is shown in the
+   reader's chosen Arabic font with the colours above.) */
 .control-item .control-icon {
   font-size: 25px;      /* matches your old width/height */
   cursor: pointer;
@@ -9746,6 +9759,14 @@ html:has(.theme-btn.light-theme.active) {
     <span class="slider"></span>
   </div>
 </label>
+          <label for="autoChangeSeconds">Auto Change every:</label>
+          <select id="autoChangeSeconds" onchange="setAutoChangeSeconds(this.value)">
+            <option value="15">15 seconds</option>
+            <option value="30">30 seconds</option>
+            <option value="60">1 minute</option>
+            <option value="120">2 minutes</option>
+            <option value="300">5 minutes</option>
+          </select>
 
 
 
@@ -9921,6 +9942,7 @@ window.onload = async () => {
 
     // Initialize progress tracking
     quranProgress.init();
+    readTracker.init();
     readingStreak.init();
     readingGoals.init();
     settingsManager.init();
@@ -9973,16 +9995,18 @@ window.onload = async () => {
     // Running closeMenuOnClickOutside() too closed the menu twice per tap and
     // cut its closing animation short (the flicker on phones).
 
-    // Override fetchVerse to update progress when a verse is fetched
-    // (Counts the verse actually shown: the requested number can be empty for a
-    // random pick, and nothing new is shown when the spam cooldown blocks a click.)
+    // Override fetchVerse to update progress when a verse is shown. It isn't
+    // counted straight away any more: readTracker waits until it has really
+    // been read (see there). Counts the verse actually shown: the requested
+    // number can be empty for a random pick, and nothing new is shown when the
+    // spam cooldown blocks a click.
     const originalFetchVerse = fetchVerse;
     fetchVerse = async (verseNumber) => {
       const before = currentVerseNumber;
+      const auto = !!window.__qvAutoChanging;
       const result = await originalFetchVerse(verseNumber);
       if (currentVerseNumber && currentVerseNumber !== before) {
-        quranProgress.addVerse(currentVerseNumber);
-        readingGoals.addVerseRead();
+        readTracker.shown(currentVerseNumber, auto);
       }
       return result;
     };
@@ -10032,7 +10056,8 @@ window.onload = async () => {
     // Continue with the rest of the initialization
     await populateSurahDropdown();
     // Don't auto-switch away from a verse someone shared with you
-    if (!sharedVerse) startVerseChangeTimer();
+    // (and only if it wasn't switched off last time)
+    if (!sharedVerse && localStorage.getItem('autoChangeEnabled') !== '0') startVerseChangeTimer();
     await populateEditionDropdown();
     // The edition lists are filled only now, so show the saved choices in them
     const editionSel = document.getElementById('editionSelect');
@@ -10065,13 +10090,37 @@ const tajweedMap = {
   g:['ghn','ghunnah']
 };
 
+const TAJWEED_RULE_NAMES = {
+  'hamza-wasl': 'Hamzat al-wasl (not pronounced when joined)',
+  'silent': 'Silent letter', 'laam-shamsiyah': 'Lam shamsiyyah (silent lam)',
+  'madda-normal': 'Madd tabee\u2019i: 2 counts',
+  'madda-permissible': 'Madd jaiz: 2, 4 or 6 counts',
+  'madda-necessary': 'Madd lazim: 6 counts',
+  'madda-obligatory': 'Madd wajib: 4 or 5 counts',
+  'qalaqah': 'Qalqalah (echoing sound)',
+  'ikhafa-shafawi': 'Ikhfa shafawi (hidden meem)',
+  'ikhafa': 'Ikhfa (hidden noon, with ghunnah)',
+  'idgham-shafawi': 'Idgham shafawi (meem merges)',
+  'iqlab': 'Iqlab (noon becomes meem)',
+  'idgham-with-ghunnah': 'Idgham with ghunnah',
+  'idgham-without-ghunnah': 'Idgham without ghunnah',
+  'idgham-mutajanisayn': 'Idgham mutajanisayn',
+  'idgham-mutaqaribayn': 'Idgham mutaqaribayn',
+  'ghunnah': 'Ghunnah: 2 counts'
+};
+
+function tajweedRuleName(id){
+  const type = tajweedMap[id] && tajweedMap[id][1];
+  return TAJWEED_RULE_NAMES[type] || type || '';
+}
+
 function parseTajweed(raw){
   raw = raw.replace(/\[([a-z]):([^[]*)\[([^\]]+)\]/gi,
          (_,id,code,text)=>tajweedMap[id]?`<tajweed class="${tajweedMap[id][0]}"
-            data-type="${tajweedMap[id][1]}" data-tajweed=":${code}">${text}</tajweed>`:text);
+            data-type="${tajweedMap[id][1]}" data-tajweed=":${code}" title="${tajweedRuleName(id)}">${text}</tajweed>`:text);
   return raw.replace(/\[([a-z])\[([^\]]+)\]/gi,
          (_,id,text)=>tajweedMap[id]?`<tajweed class="${tajweedMap[id][0]}"
-            data-type="${tajweedMap[id][1]}">${text}</tajweed>`:text);
+            data-type="${tajweedMap[id][1]}" title="${tajweedRuleName(id)}">${text}</tajweed>`:text);
 }
 
 async function fetchTajweedHTML(surah,ayah){
@@ -10198,11 +10247,110 @@ const themes = {
     // Full-surah recitation ID (default Yasser Al-Dossary)
     let CHAPTER_RECITATION_ID = parseInt(localStorage.getItem('chapterRecitationId') || '174', 10);
     let TRANSLATION_EDITIONS = 'en.sahih'; // Default translation
-  const VERSE_CHANGE_INTERVAL = 10000;
+  // How long each verse stays before Auto Change moves on. Chosen in Settings;
+  // 30 seconds by default (it used to be a fixed 10 seconds, too short to read
+  // most verses and their translation).
+  const AUTO_CHANGE_CHOICES = [15, 30, 60, 120, 300];
+  function getAutoChangeSeconds() {
+    const n = parseInt(localStorage.getItem('autoChangeSeconds') || '30', 10);
+    return AUTO_CHANGE_CHOICES.includes(n) ? n : 30;
+  }
+  function setAutoChangeSeconds(value) {
+    const n = parseInt(value, 10);
+    if (!AUTO_CHANGE_CHOICES.includes(n)) return;
+    localStorage.setItem('autoChangeSeconds', String(n));
+    // restart a running timer so the new pace starts now
+    if (verseChangeTimer) startVerseChangeTimer();
+    showToast(n < 60 ? `Auto Change: every ${n} seconds` : `Auto Change: every ${n / 60} minute${n === 60 ? '' : 's'}`);
+  }
 
 
 
 
+
+  let offlineFallbackRunning = false;
+
+  // Offline reading. sw.js keeps a copy of every verse's text, translation and
+  // audio address as it's shown; this keeps the recitations you play and picks
+  // a saved verse when there's no connection.
+  const qvOffline = {
+    AUDIO_CACHE: 'qv-audio-v1',
+    AUDIO_LIMIT: 80,                 // per-ayah clips, mostly 50 to 300 KB each
+    supported: typeof caches !== 'undefined' && window.isSecureContext,
+    lastBlobUrl: null,
+    toldOffline: false,
+
+    // A saved recitation as a blob: address, or null. Plays without a
+    // connection and without downloading it again.
+    async audioSrc(url) {
+      if (!this.supported || !url) return null;
+      try {
+        const cache = await caches.open(this.AUDIO_CACHE);
+        const res = await cache.match(url);
+        if (!res) return null;
+        const blob = await res.blob();
+        if (this.lastBlobUrl) URL.revokeObjectURL(this.lastBlobUrl);
+        this.lastBlobUrl = URL.createObjectURL(blob);
+        return this.lastBlobUrl;
+      } catch (_) { return null; }
+    },
+
+    // Keep a copy of a per-ayah recitation once it has started playing.
+    // Full-surah files are tens of MB, so those aren't kept.
+    async saveAudio(url) {
+      if (!this.supported || !url || AUDIO_MODE === 'chapter') return;
+      try {
+        const cache = await caches.open(this.AUDIO_CACHE);
+        if (await cache.match(url)) return;
+        const res = await fetch(url, { mode: 'cors' });
+        if (!res.ok) return;
+        await cache.put(url, res);
+        const keys = await cache.keys();
+        for (let i = 0; i < keys.length - this.AUDIO_LIMIT; i++) await cache.delete(keys[i]);
+      } catch (_) { /* the audio host doesn't allow it, or no space left: skip */ }
+    },
+
+    // Absolute number of a saved verse whose text and translation are both
+    // kept (in the reader's current editions), or null
+    async savedVerseNumber(exclude) {
+      if (!this.supported) return null;
+      try {
+        const cache = await caches.open('qv-data-v1');
+        const keys = await cache.keys();
+        const text = new Set(), trans = new Set();
+        for (const req of keys) {
+          const m = req.url.match(/api\.alquran\.cloud\/v1\/ayah\/(\d+)\/([^/?#]+)$/);
+          if (!m) continue;
+          if (m[2] === EDITIONS) text.add(Number(m[1]));
+          if (m[2] === TRANSLATION_EDITIONS) trans.add(Number(m[1]));
+        }
+        const both = [...text].filter(n => trans.has(n) && n !== Number(exclude));
+        return both.length ? both[Math.floor(Math.random() * both.length)] : null;
+      } catch (_) { return null; }
+    },
+
+    // How many verses can be read offline right now
+    async savedCount() {
+      if (!this.supported) return 0;
+      try {
+        const cache = await caches.open('qv-data-v1');
+        const keys = await cache.keys();
+        return keys.filter(r => /api\.alquran\.cloud\/v1\/ayah\/\d+\/quran-uthmani$/.test(r.url)).length;
+      } catch (_) { return 0; }
+    },
+
+    noteOffline() {
+      if (this.toldOffline) return;
+      this.toldOffline = true;
+      showToast("You're offline, so you'll see verses saved on this device.");
+    }
+  };
+  window.addEventListener('online', () => { qvOffline.toldOffline = false; });
+  window.addEventListener('offline', async () => {
+    const n = await qvOffline.savedCount();
+    qvOffline.toldOffline = true;
+    showToast(n ? `You're offline. ${n} saved verse${n === 1 ? '' : 's'} can still be read.` : "You're offline.");
+  });
 
   // Modify the existing fetchVerse function
   
@@ -10282,6 +10430,36 @@ const themes = {
 
       return verseData.audio;
     } catch (error) {
+      // No connection (axios gives no response): show a verse that was saved
+      // on an earlier visit instead of doing nothing
+      if (!error?.response && !offlineFallbackRunning) {
+        offlineFallbackRunning = true;
+        try {
+          const saved = await qvOffline.savedVerseNumber(currentVerseNumber);
+          if (saved) {
+            const verseData = await getVerseData(saved);
+            const translationData = await getTranslationData(saved);
+            currentSurah = verseData.surah.number;
+            currentAyah = verseData.numberInSurah;
+            updateVerseUI(verseData, translationData);
+            setVerseReference(`${verseData.surah.number}:${verseData.numberInSurah}`);
+            resetProgressSlider();
+            currentVerseNumber = verseData.number;
+            verseHistory.push(verseData.number);
+            currentHistoryIndex = verseHistory.length - 1;
+            qvOffline.noteOffline();
+            return verseData.audio;
+          }
+          showToast(navigator.onLine === false
+            ? "You're offline, and no verses are saved yet."
+            : 'Could not load a verse. Check your connection.');
+        } catch (_) {
+          showToast('Could not load a verse. Check your connection.');
+        } finally {
+          offlineFallbackRunning = false;
+        }
+        return;
+      }
       console.error('Error fetching verse:', error);
     }
   }
@@ -10613,11 +10791,17 @@ function restoreSavedPlaybackSettings() {
           if (!isSequentialPlayback) {
             // Only set a timer for non-sequential playback
             verseChangeTimer = setInterval(async () => {
-              if (!isAudioPlaying) {
-                const randomVerseNumber = getRandomVerseNumber();
-                await fetchVerse(randomVerseNumber);
+              // Not while a recitation plays, and not in a hidden tab (a phone
+              // kept fetching verses in the background, using data and battery)
+              if (!isAudioPlaying && !document.hidden) {
+                window.__qvAutoChanging = true;
+                try {
+                  await fetchVerse(getRandomVerseNumber());
+                } finally {
+                  window.__qvAutoChanging = false;
+                }
               }
-            }, VERSE_CHANGE_INTERVAL);
+            }, getAutoChangeSeconds() * 1000);
           } else {
             // Sequential playback: handled in the centralized 'ended' listener
           }
@@ -10730,8 +10914,12 @@ function forwardAudio(seconds = 10) {
               currentAudioPlayer.currentTime = 0; // Reset the current audio
             }
 
+            // A copy saved on this device plays with no connection
+            const savedSrc = await qvOffline.audioSrc(audioUrl);
+            if (audioKey !== audioKeyFor()) return;
+
             // Initialize a new audio player, keeping the user's volume, speed and loop settings
-            currentAudioPlayer = new Audio(audioUrl);
+            currentAudioPlayer = new Audio(savedSrc || audioUrl);
             currentAudioPlayer._qvKey = audioKey;
             currentAudioPlayer.volume = currentVolume;
             currentAudioPlayer.playbackRate = currentPlaybackRate;
@@ -10750,6 +10938,7 @@ function forwardAudio(seconds = 10) {
             document.getElementById('forwardButton').style.display = 'block';
 
             await currentAudioPlayer.play();
+            if (!savedSrc) qvOffline.saveAudio(audioUrl);
           } catch (error) {
             // A pause/skip that interrupts loading is not a real failure
             if (error && error.name === 'AbortError') return;
@@ -11657,10 +11846,31 @@ let rotationIndex = 0;
 let isRotating = false;
 
 
+// The wallpaper list stores the full-size addresses (they are also the saved
+// choice in localStorage). This picks a version sized for the screen instead:
+// Pexels resizes and compresses on request, and the 4K mountain picture has a
+// 1080p copy on the same site. A phone was downloading up to ~10 MB before.
+function wallpaperSrc(url) {
+  if (typeof url !== 'string' || url.startsWith('data:')) return url;
+  try {
+    const u = new URL(url);
+    if (u.hostname === 'images.pexels.com') {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const portrait = window.innerHeight > window.innerWidth;
+      // round up to a few fixed sizes so every visit hits the same cached file
+      const need = (portrait ? window.innerHeight : window.innerWidth) * dpr;
+      const size = [800, 1280, 1920].find(n => n >= need) || 1920;
+      return `${u.origin}${u.pathname}?auto=compress&cs=tinysrgb&fit=max&${portrait ? 'h' : 'w'}=${size}`;
+    }
+    if (u.hostname === 'www.hdwallpapers.in') return url.replace(/-3840x2160\.jpg$/, '-1920x1080.jpg');
+  } catch (_) {}
+  return url;
+}
+
 // Puts an image on the page background (no toast; rotation uses this too)
 function applyWallpaper(wallpaperUrl) {
   if (!wallpaperUrl) return;
-  document.body.style.backgroundImage = `url('${wallpaperUrl}')`;
+  document.body.style.backgroundImage = `url('${wallpaperSrc(wallpaperUrl)}')`;
   document.body.style.backgroundSize = 'cover';
   document.body.style.backgroundPosition = 'center';
 }
@@ -12152,6 +12362,7 @@ function toggleVerseChange() {
     if (toggleTooltip) {
       toggleTooltip.textContent = 'Start Auto Change';
     }
+    localStorage.setItem('autoChangeEnabled', '0');
     showToast('Automatic verse change stopped.');
   } else {
     // If the timer is inactive, start it
@@ -12164,6 +12375,7 @@ function toggleVerseChange() {
     if (toggleTooltip) {
       toggleTooltip.textContent = 'Stop Auto Change';
     }
+    localStorage.setItem('autoChangeEnabled', '1');
     showToast('Automatic verse change started.');
   }
   syncAutoChangeState();
@@ -12365,7 +12577,37 @@ function shareOnWhatsApp() {
 
 
 
-// Add to your existing JavaScript
+// Decides when a verse on screen counts as read for the progress bar, the
+// daily goal and the streak. It counts once the verse has stayed on screen for
+// 5 seconds with the page in front of you. A verse that Auto Change brought up
+// only counts while you are actually using the page: a touch, key or scroll in
+// the last 2 minutes, or a recitation playing. Before, every verse shown was
+// counted at once, so a tab left open "read" 360 verses an hour.
+const readTracker = {
+  DWELL_MS: 5000,
+  IDLE_MS: 120000,
+  lastActive: Date.now(),
+  timer: null,
+  init() {
+    if (this._started) return;
+    this._started = true;
+    const mark = () => { this.lastActive = Date.now(); };
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(type =>
+      document.addEventListener(type, mark, { passive: true, capture: true }));
+  },
+  shown(verseNumber, auto) {
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      if (currentVerseNumber !== verseNumber) return;   // already moved on
+      if (document.hidden) return;                      // nobody looking
+      const playing = (typeof isAudioPlaying !== 'undefined') && isAudioPlaying;
+      if (auto && !playing && Date.now() - this.lastActive > this.IDLE_MS) return;
+      quranProgress.addVerse(verseNumber);
+      readingGoals.addVerseRead();
+    }, this.DWELL_MS);
+  }
+};
+
 const quranProgress = {
   init() {
     this.totalVerses = 6236;
@@ -12841,7 +13083,7 @@ function handleURLAndHistory() {
 }
 
 // Theme management functions
-function changeTheme(themeName) {
+function changeTheme(themeName, silent) {
   if (!themes[themeName]) {
     console.error('Theme not found:', themeName);
     return;
@@ -12859,8 +13101,8 @@ function changeTheme(themeName) {
   // Update active theme button
   updateActiveThemeButton(themeName);
 
-  // Show confirmation
-  showToast(`${themeName.charAt(0).toUpperCase() + themeName.slice(1)} theme applied`);
+  // Show confirmation (not when the saved theme is put back on page load)
+  if (!silent) showToast(`${themeName.charAt(0).toUpperCase() + themeName.slice(1)} theme applied`);
 }
 
 function updateActiveThemeButton(themeName) {
@@ -12879,7 +13121,7 @@ function updateActiveThemeButton(themeName) {
 // Load saved theme preference
 function loadSavedTheme() {
   const savedTheme = localStorage.getItem('preferred-theme') || 'gold';
-  changeTheme(savedTheme);
+  changeTheme(savedTheme, true);
 }
 
 // Call this when the page loads
@@ -13114,6 +13356,14 @@ const verses = [
   if (localStorage.getItem("lastVerseNotify") !== today) {
     if (sendRandomVerseNotification()) localStorage.setItem("lastVerseNotify", today);
   }
+/* ---------- Tajwīd: tap a coloured letter to see its rule ---------- */
+document.getElementById('verse')?.addEventListener('click', (e) => {
+  const el = e.target.closest && e.target.closest('tajweed[data-type]');
+  if (!el || !window.isTajweedEnabled) return;
+  const name = TAJWEED_RULE_NAMES[el.dataset.type];
+  if (name) showToast(name);
+});
+
 /* ---------- Tajwīd toggle persistence ---------- */
 window.isTajweedEnabled = JSON.parse(localStorage.getItem('tajweedColours') || 'false');
 document.getElementById('tajweedToggle').checked = window.isTajweedEnabled;
@@ -13211,6 +13461,7 @@ if (viewProgressBtn) {
     localStorage.removeItem('lastGoalNotification');
 
     quranProgress.init();
+    readTracker.init();
     readingStreak.init();
     readingGoals.init();
 
@@ -13669,6 +13920,10 @@ function updateView() {
     }
   });
 
+})();
+(function () {
+  const pace = document.getElementById('autoChangeSeconds');
+  if (pace && typeof getAutoChangeSeconds === 'function') pace.value = String(getAutoChangeSeconds());
 })();
 (function () {
   const KEY = 'keepTimerOnSearch';
