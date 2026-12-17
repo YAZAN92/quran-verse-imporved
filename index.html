@@ -9900,15 +9900,9 @@ html:has(.theme-btn.light-theme.active) {
 
 window.onload = async () => {
   try {
-    // Re-apply saved mode from last session
-    const savedMode = localStorage.getItem('wallpaperMode') || 'static';
-    document.getElementById('modeSelect').value = savedMode;
-    
-    // If rotation was requested, and we have wallpapers, start it
-    if (savedMode === 'rotation' && userWallpapers.length > 0) {
-      startWallpaperRotation();
-    }
-    
+    // Saved wallpaper mode is re-applied once, on DOMContentLoaded
+    // (it used to be started a second time here).
+
     // Initialize progress tracking
     quranProgress.init();
     readingStreak.init();
@@ -9926,7 +9920,11 @@ window.onload = async () => {
       // Backward compat: try to map legacy AlQuran Cloud identifier if present
       const legacyAlquran = localStorage.getItem('selectedReciter');
       if (legacyAlquran) {
-        const mapped = mapLegacyEditionToQdcId(legacyAlquran);
+        // mapLegacyEditionToQdcId was never written. Calling it threw, which
+        // aborted the whole start-up (no verse) for anyone who had once
+        // changed the reciter. Only use it if it exists.
+        const mapped = (typeof mapLegacyEditionToQdcId === 'function')
+          ? mapLegacyEditionToQdcId(legacyAlquran) : null;
         if (mapped) {
           RECITATION_ID = parseInt(mapped, 10) || 7;
           localStorage.setItem('selectedQdcRecitationId', String(RECITATION_ID));
@@ -10311,9 +10309,15 @@ function handleFileUpload(event) {
       document.body.style.backgroundSize = 'cover';
       document.body.style.backgroundPosition = 'center';
 
-      // Stop wallpaper rotation if active
-      if (wallpaperChangeInterval) {
-        clearInterval(wallpaperChangeInterval);
+      // Stop wallpaper rotation if active, or it would replace the upload
+      // within 50 s (this used to clear an always-null shadow variable)
+      if (window.wallpaperChangeInterval) {
+        clearInterval(window.wallpaperChangeInterval);
+        window.wallpaperChangeInterval = null;
+        isRotating = false;
+        localStorage.setItem('wallpaperMode', 'static');
+        const modeSel = document.getElementById('modeSelect');
+        if (modeSel) modeSel.value = 'static';
       }
 
       // Add the uploaded image to the dropdown
@@ -10540,6 +10544,9 @@ function toggleMenu() {
   const overlay = document.getElementById('menuOverlay');
   
   if (menu.classList.contains("active")) {
+    // Already closing (overlay click, outside click and Escape can all land
+    // on the same tap): don't stack a second close timer
+    if (menu.classList.contains("closing")) return;
     // Add closing class for animation
     menu.classList.add("closing");
     
@@ -11076,6 +11083,18 @@ function changeChapterReciter(id) {
     }
     syncAutoChangeState();
   }
+
+  // changeReciter() / changeChapterReciter() call these two, but they were
+  // never defined, so picking a reciter threw a ReferenceError.
+  // Restart auto-change only if it was running (don't switch it on).
+  function resetVerseChangeTimer() {
+    if (verseChangeTimer) startVerseChangeTimer();
+  }
+  // Re-start the current recitation with the newly selected reciter.
+  // playAudio() rebuilds the URL from the verse on screen.
+  function updateAudioSource() {
+    if (isAudioPlaying && currentAudioPlayer && !currentAudioPlayer.paused) playAudio();
+  }
   
 let isLooping = false;
 let autoChangeWasOnBeforeLoop = false;
@@ -11245,14 +11264,18 @@ function toggleTranslation() {
 
 
 
-let userWallpapers = [...predefinedWallpapers];
-let wallpaperChangeInterval = null;
+// The rotation timer lives on window.wallpaperChangeInterval and the URL list on
+// window.userWallpapers (filled on DOMContentLoaded). There used to be a second,
+// script-level `let` of each name here; it shadowed the window copy, so code that
+// cleared "the" interval was clearing a variable that was always null.
+window.wallpaperChangeInterval = window.wallpaperChangeInterval || null;
 let rotationIndex = 0;
 let isRotating = false;
 
 
 // Function to set a predefined wallpaper
-function setPredefinedWallpaper(wallpaperUrl) {
+// fromRotation: called by the rotation timer, so stay quiet (no toast every 50 s)
+function setPredefinedWallpaper(wallpaperUrl, fromRotation = false) {
   if (!wallpaperUrl) {
     console.error("Wallpaper URL is not valid.");
     return;
@@ -11263,13 +11286,7 @@ function setPredefinedWallpaper(wallpaperUrl) {
   document.body.style.backgroundSize = 'cover';
   document.body.style.backgroundPosition = 'center';
 
-  // Stop wallpaper rotation if active
-  if (wallpaperChangeInterval) {
-    clearInterval(wallpaperChangeInterval);
-  }
-    showToast('wallpaper changed');
-
-  console.log(`Wallpaper set to: ${wallpaperUrl}`);
+  if (!fromRotation) showToast('wallpaper changed');
 }
 
 
@@ -11351,7 +11368,7 @@ function startWallpaperRotation() {
   rotationIndex = 0;  // reset index so it always starts from first
   window.wallpaperChangeInterval = setInterval(() => {
     rotationIndex = (rotationIndex + 1) % wallpapers.length;
-    setPredefinedWallpaper(wallpapers[rotationIndex]);
+    setPredefinedWallpaper(wallpapers[rotationIndex], true);
   }, 50000);
 }
 
@@ -11419,7 +11436,8 @@ document.getElementById('surahSelect').addEventListener('change', function() {
     fetchVerse();
   } else {
     // Fetch the first verse of the selected surah
-    fetchVerseByNumber(`${selectedSurah}:1`);
+    // (this called fetchVerseByNumber, which doesn't exist, so it threw)
+    displayVerseByKey(`${selectedSurah}:1`);
   }
 });
 const API_URL = 'https://api.quran.com/api/v4/search';
@@ -12450,8 +12468,7 @@ const menuManager = {
   init() {
     // Add event listeners with proper passive option for better performance
     document.addEventListener('click', this.handleOutsideClick, { passive: true });
-    document.addEventListener('touchstart', this.handleTouchStart, { passive: true });
-    document.addEventListener('touchmove', this.handleTouchMove, { passive: false }); // Need to prevent default here
+    // (touchstart/touchmove were registered here with handlers that were never written)
     
     // Initialize ARIA attributes
     const menuArrow = document.getElementById('menuArrow');
@@ -12570,30 +12587,23 @@ const verses = [
     
     const options = {
       body: body,
-      icon: "website icon.png",
-      badge: "website icon.png",
+      icon: "WEBSITE%20111ICON.png",   // "website icon.png" doesn't exist (paths are case-sensitive on Pages)
+      badge: "WEBSITE%20111ICON.png",
       lang: "ar",
       vibrate: [200, 100, 200],
       tag: "quran-verse",
       renotify: true
     };
 
-    if (!("Notification" in window)) return;
-
-    if (Notification.permission === "granted") {
-      new Notification(title, options);
-    } else if (Notification.permission !== "denied") {
-      Notification.requestPermission().then(permission => {
-        if (permission === "granted") {
-          new Notification(title, options);
-        }
-      });
-    }
+    // Only when permission was already given. Asking on page load, with no
+    // tap, is blocked or flagged by browsers (Safari rejects it outright), and
+    // `new Notification()` throws on Android Chrome, so guard it.
+    if (!("Notification" in window) || Notification.permission !== "granted") return false;
+    try { new Notification(title, options); return true; } catch (_) { return false; }
   }
   const today = new Date().toDateString();
   if (localStorage.getItem("lastVerseNotify") !== today) {
-    sendRandomVerseNotification();
-    localStorage.setItem("lastVerseNotify", today);
+    if (sendRandomVerseNotification()) localStorage.setItem("lastVerseNotify", today);
   }
 /* ---------- Tajwīd toggle persistence ---------- */
 window.isTajweedEnabled = JSON.parse(localStorage.getItem('tajweedColours') || 'false');
@@ -13170,11 +13180,10 @@ function updateView() {
       const q = (refMaybe ?? (document.getElementById('title-search')?.value || '')).trim();
       const isJump = reJump.test(q);
       if (isJump && !window.shouldKeepTimerOnSearch()) {
+        // None of the names this used to try (pauseVerseTimer, stopVerseTimer,
+        // stopAutoChange, autoChangeInterval) exist, so the setting did nothing.
         try {
-          if (typeof window.pauseVerseTimer === 'function') pauseVerseTimer();
-          else if (typeof window.stopVerseTimer === 'function') stopVerseTimer();
-          else if (typeof window.stopAutoChange === 'function') stopAutoChange();
-          else if (window.autoChangeInterval) { clearInterval(window.autoChangeInterval); window.autoChangeInterval = null; }
+          if (typeof window.stopVerseChangeTimer === 'function') stopVerseChangeTimer();
         } catch(_) {}
       }
       return orig.apply(this, arguments);
