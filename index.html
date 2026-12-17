@@ -6303,6 +6303,8 @@ body::before {
 @media (max-width: 600px) {
   /* legacy rule at ~5069 hid the search on phones, but the phone layout reserves its row */
   .title-search { display: block; }
+  .title-search,
+  .title-search.is-focused { top: calc(var(--m-top-bar, 12px) + 56px); }   /* under the share + gear row */
   .ts-bar { height: 48px; padding: 0 8px 0 16px; }
   .ts-clear { width: 36px; height: 36px; }
   .ts-ph-title { font-size: .78rem; letter-spacing: .2em; }
